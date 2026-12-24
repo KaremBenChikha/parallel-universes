@@ -1,5 +1,7 @@
 # Tutorial: from an idea to a verdict
 
+> **Numbers from the first round** (git tag `model-1`), before valleys that write had books. Current numbers: [PAPER.md](PAPER.md), section 5.
+
 We follow one real universe, Order World, from the idea to the check of its cause. Every file and number below is in the project.
 One run takes about 20 seconds.
 

@@ -1,5 +1,7 @@
 # Test plan: how to test a what-if and report it
 
+> **Numbers from the first round** (git tag `model-1`), before valleys that write had books. Current numbers: [PAPER.md](PAPER.md), section 5.
+
 Status: **plans 2 and 3 were run on 2026-12-24** with their checks, guesses pushed first (commit e5f7cb7), seeds 10001 to 15000.
 Results: `docs/UNIVERSES.md`. **Plans 1, 4 and 5 have not been run.**
 

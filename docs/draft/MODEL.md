@@ -19,7 +19,7 @@ accidents and raids. This is a weakness (section 6 of the paper).
 
 **World.** The law (a 6x6 table), the target pairs of all recipes, the year.
 
-**Valley** (6 by default). Its people; soil, from 0.2 to 1 except as noted in 7.3; whether it writes; its present policy; its leader or none; four craft levels; a memory of
+**Valley** (6 by default). Its people; soil, from 0.2 to 1 except as noted in 7.3; whether it writes, and then one *book* per craft (7.13); its present policy; its leader or none; four craft levels; a memory of
 losses; hunger; a harvest bonus. Valleys lie on a ring. The neighbours of a valley are the `neighbours` = 5 nearest ones, so with 6 valleys everybody is a neighbour of everybody.
 
 **Person.** Age in years; four traits that never change (curious, careful, kind, bold); for each of four crafts (food, healing, shelter, power) a list of 0 to 10 recipes.
@@ -38,7 +38,7 @@ Each year, in this order:
 1. The weather of the year is drawn for the whole world (7.2).
 2. Each valley with people lives one year (valleys do not touch each other here):
    harvest and soil (7.3); then for each person, one after the other, ageing, death, and children to be born (7.4); 12-year-olds learn (7.5);
-   each adult, one after the other, handles failing recipes and then may experiment (7.6, 7.7); victims of accidents are removed; newborns are added at age 0; the valley takes stock (7.9).
+   each adult, one after the other, handles failing recipes and then may experiment (7.6, 7.7); victims of accidents are removed; newborns are added at age 0; the valley takes stock (7.9); a valley that writes updates its books (7.13).
 3. Every `council` = 10 years, valleys decide one after the other in fixed order (7.10). A decision acts at once, so later valleys see its result.
 
 A valley without people is skipped: its soil stays as it is until settlers come. A history ends early if nobody is left.
@@ -61,7 +61,7 @@ A valley without people is skipped: its soil stays as it is until settlers come.
 
 - Each of 4 x 10 recipes gets two targets, each drawn evenly from the 6 materials. They hold for the whole world and the whole history.
 - Each valley starts with `founders` = 20 people. Ages are drawn evenly from 5 to 39, traits at random. Nobody knows any recipe.
-- Soil 1, no writing, no leader, no hunger, no losses in memory, levels 0. The policy is Explore until the first council in year 10.
+- Soil 1, no writing, no books, no leader, no hunger, no losses in memory, levels 0. The policy is Explore until the first council in year 10.
 
 ## 6. Input data
 
@@ -114,7 +114,8 @@ Newborns have random traits and no recipes. They join at the end of the year, so
 ### 7.5 Learning and copying
 
 Each person who turns 12 this year learns all four crafts once. The child meets 4 different adults of the valley, drawn evenly (10 if the policy is Teach; all adults if there are not more
-than that). The same adults serve for all four crafts. For each craft it copies from the one with the highest level; on a tie, from the first one met. With no adult, it learns nothing, ever, except by trade or experiment.
+than that). The same adults serve for all four crafts. For each craft it copies from the one with the highest level; on a tie, from the first one met.
+If the valley has a book of that craft with a higher level than all adults met, the child copies from the book instead (7.13). If the valley has no more adults than that, they are met in the order of the list (7.11). With no adult, it learns nothing, ever, except by trade or experiment.
 
 To copy a craft is to copy all recipes the other person carries, also those that fail. For each recipe, for the pair (a, b) and then for the pair (c, d):
 
@@ -152,7 +153,7 @@ from all living people of the valley, whatever their age or part in it. Soil is 
 ### 7.9 Taking stock
 
 The craft level of a valley is the highest level among its adults. Each craft whose level is lower than at the last stock-taking counts as one *loss*, however far it fell. The memory of losses
-grows by 1 per loss, then is multiplied by 0.985. If the leader is gone, the place is empty. If nobody is left, writing and the memory of losses are gone too; policy, hunger and bonus keep their last values.
+grows by 1 per loss, then is multiplied by 0.985. If the leader is gone, the place is empty. If nobody is left, writing, the books and the memory of losses are gone too; policy, hunger and bonus keep their last values.
 
 Stock is also taken after a raid (both valleys) and after settling (both valleys), so in those years the memory fades more than once.
 
@@ -182,12 +183,14 @@ N(0, 0.15) is added to each score and the highest wins. The action is the policy
 - **Raid:** the target is the neighbour with people for which 10 x (power level) + people is lowest. Force = people x (1 + 0.3 power level) x (0.7 + 0.6 U). The attacker wins only if its force is higher. The attacker takes stock first.
   With p the power level of the winner, each person dies with chance 0.06 (1 + 0.1 p) on the winning side and 0.2 (1 + 0.1 p) on the losing side. If p is 7 or more, the soil of the loser is
   multiplied by 0.4. If the attacker won, it gets the harvest bonus of 7.3.
-- **Settle:** a third of the people (rounded down), drawn evenly, move to an empty neighbour, drawn evenly. The new valley writes if the old one does, starts with levels 0 and no leader, and then takes stock.
+- **Settle:** a third of the people (rounded down), drawn evenly, move to an empty neighbour, drawn evenly. The new valley writes if the old one does, starts without books, with levels 0 and no leader, keeps the policy, hunger and bonus it had when it emptied, and then takes stock.
   If its turn comes later in the same council, it already decides.
 
 ### 7.11 Random numbers
 
-Each history has a seed. The generator is SplitMix64. The world has one stream (targets, weather, councils with trade and raids) and each valley has its own (founders, and everything in 7.3 to 7.8).
+Each history has a seed. The generator is SplitMix64. The world has one stream (targets, weather, councils with trade and raids) and each valley has its own (founders, its weather factor C, everything in 7.3 to 7.8, and the errors of book copies in 7.13).
+How a stream starts from the seed does not matter for averages.
+**Order of the list.** The people of a valley form a list: founders first, survivors keep their order, newborns are added at the end, and settlers come in the order they were drawn. When a settler leaves, the last person of the list takes the free place.
 So a history does not depend on the number of processor threads. Control and changed world of a pair use the same seed: same targets and same founders. After the first different event their draws are no longer in step.
 
 ### 7.12 Measures
@@ -201,6 +204,19 @@ So a history does not depend on the number of processor threads. Control and cha
 | `losses` | losses as in 7.9 |
 | `accidents`, `accident_deaths` | number and victims |
 | `wars`, `war_deaths` | raids, and deaths on both sides |
+
+### 7.13 Books
+
+Only if `books` is on (it is by default) and the valley writes. A book holds the recipes of one craft, as a person would: a list with a length and a level. It starts empty (level 0).
+
+At the end of each year, after the yearly stock-taking and before a council (not after the extra ones of 7.9), for each craft whose valley level is higher than the level of its book: a new text is copied from the first adult listed who has that level, all recipes they
+carry, with the errors of 7.5 and f = `script_factor`. If the level of the new text is higher than that of the book, it replaces the book. If not, the old book stays, and the valley tries again
+next year. Books are not worn out by time, raids or accidents. They do not repair themselves: a failing recipe behind the working ones stays in the book and is copied too.
+
+Only children of 12 learn from books, with the same errors f, and only if there is at least one adult in the valley. Books do not count as people: the level of a valley (7.9) falls when its last
+expert dies, a loss is counted, and the level rises again when a reader turns 16. Trade is with people, not with books.
+
+With `books` off, writing only makes copies more exact, as in the first round of results (git tag `model-1`).
 
 ## 8. Settings and their values in the control
 
@@ -217,7 +233,7 @@ So a history does not depend on the number of processor threads. Control and cha
 | `script_factor` | 0.25 | | `repair` | 0.15 |
 | `script_cost` | 0.08 | | `accident_chance` | 1 |
 | `experiment` | 0.01 | | `accident_size` | 3 |
-| `lifespan` | 1 | | `writing`, `war` | on |
+| `lifespan` | 1 | | `writing`, `books`, `war` | on |
 
 ## 9. Known oddities
 
@@ -230,27 +246,30 @@ Found while writing this page. They are the same in every world we compare. They
 
 ## 10. Test of this page: a rebuild without the code
 
-On 2026-12-24 a second program was written from an earlier version of this page only (`replication/rebuild.c`, in C, with its own random numbers). Its writer, an AI helper (Claude Sonnet), was told not to
-look at our code or results. Means per history, engine / rebuild, 5000 histories against 2000:
+On 2026-12-24 a second program was written from this page only (`replication/rebuild.c`, in C, with its own random numbers), first without books, then brought up to date from the page with 7.13.
+Its writer, an AI helper (Claude Sonnet), was told not to look at our code or results. Means per history, engine / rebuild, 5000 histories against 2000:
 
-| Measure | Control | Order World | Order World, no flips |
-|---|---|---|---|
-| `pop` | 156.27 / 155.62 | 156.80 / 155.64 | 155.76 / 155.92 |
-| `peak` | 303.75 / 303.22 | 302.07 / 303.63 | 303.41 / 304.11 |
-| `valleys` | 6.00 / 6.00 | 6.00 / 6.00 | 6.00 / 6.00 |
-| `craft` | 22.67 / 22.52 | 21.70 / 21.70 | 22.57 / 22.46 |
-| `discoveries` | 37.82 / 37.56 | 37.31 / 37.42 | 37.48 / 37.49 |
-| `losses` | 49.30 / 49.37 | 49.87 / 50.26 | 49.18 / 49.16 |
-| `repairs` | 0.00 / 0.00 | 140.04 / 141.25 | 3.29 / 3.29 |
-| `accidents` | 9.85 / 9.96 | 22.00 / 21.71 | 9.78 / 9.51 |
-| `accident_deaths` | 65.50 / 66.27 | 145.50 / 143.90 | 65.05 / 63.31 |
-| `wars` | 11.51 / 11.65 | 11.19 / 11.16 | 11.51 / 11.61 |
-| `war_deaths` | 80.10 / 80.61 | 76.58 / 76.55 | 80.10 / 80.20 |
-| `scripts` | 4.57 / 4.56 | 4.60 / 4.60 | 4.56 / 4.55 |
+| Measure | Control | Order World | Order World, no flips | Nobody can write |
+|---|---|---|---|---|
+| `pop` | 161.65 / 160.64 | 161.53 / 161.61 | 162.01 / 162.77 | 167.60 / 167.06 |
+| `peak` | 303.85 / 303.62 | 303.14 / 303.90 | 304.20 / 304.67 | 305.21 / 304.74 |
+| `valleys` | 6.00 / 6.00 | 6.00 / 6.00 | 6.00 / 6.00 | 6.00 / 6.00 |
+| `craft` | 24.70 / 24.73 | 23.76 / 23.74 | 24.75 / 24.64 | 22.96 / 22.93 |
+| `discoveries` | 38.20 / 38.41 | 37.89 / 37.95 | 38.31 / 38.16 | 38.71 / 38.65 |
+| `losses` | 43.02 / 43.20 | 43.75 / 43.85 | 42.93 / 42.75 | 50.37 / 50.16 |
+| `repairs` | 0.00 / 0.00 | 147.31 / 146.73 | 3.47 / 3.46 | 0.00 / 0.00 |
+| `accidents` | 10.56 / 10.40 | 23.66 / 23.18 | 10.49 / 10.31 | 13.82 / 13.60 |
+| `accident_deaths` | 73.20 / 71.75 | 164.12 / 159.83 | 72.56 / 70.72 | 95.75 / 93.69 |
+| `wars` | 11.82 / 12.01 | 11.53 / 11.60 | 11.94 / 11.88 | 11.56 / 11.64 |
+| `war_deaths` | 85.26 / 85.89 | 81.57 / 81.44 | 85.79 / 85.36 | 84.27 / 84.15 |
+| `scripts` | 4.59 / 4.63 | 4.70 / 4.71 | 4.63 / 4.61 | 0.00 / 0.00 |
 
-1 of the 35 comparisons differs by more than chance allows at 95% (about 2 would be expected if the programs were the same model). The largest gap is 2.5 standard errors (`valleys`). The engine's spread was taken to be that of the rebuild.
+None of the 44 comparisons differs by more than chance allows at 95% (about 2 would be expected if the programs were the same model). The largest gap is 1.8 standard errors (`wars`). The engine's spread was taken to be that of the rebuild.
+The first round, without books, had 1 of 35.
 
 **Limits.** The helper is an AI of the same family as the one that wrote the engine and this page, and a one-line project note with the direction of our main result was visible to it. It changed nothing
-after seeing its results. It listed 23 unclear places; those that matter are now settled in the text above. An independent person should repeat this.
+after seeing its results. It listed 23 unclear places in the first round and 7 in the second; those that matter are now settled in the text above. One small difference is left: when a child meets all
+adults, the rebuild takes them in random order. An independent person should repeat this.
 
-To repeat: `clang -O2 -o rebuild replication/rebuild.c -lm`, then `./rebuild abelian 0.03 1 2000`, `./rebuild ordered 0.03 1 2000`, `./rebuild ordered 0 1 2000` (about 15 seconds each). Outputs: `replication/A.txt`, `B.txt`, `C.txt`.
+To repeat: `clang -O2 -o rebuild replication/rebuild.c -lm`, then `./rebuild abelian 0.03 1 2000` (A), `./rebuild ordered 0.03 1 2000` (B), `./rebuild ordered 0 1 2000` (C), `./rebuild abelian 0.03 1 2000 off` (D).
+Outputs: `replication/A.txt` to `D.txt`.

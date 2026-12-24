@@ -1,5 +1,7 @@
 # Parallel universes
 
+> **Numbers from the first round** (git tag `model-1`), before valleys that write had books. Current numbers: [PAPER.md](PAPER.md), section 5.
+
 Change one law of a small simulated world, write down a guess, and let the engine judge the guess.
 
 Status: draft of 2026-12-24. Private: nothing here is published without Karem's go.

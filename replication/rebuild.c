@@ -1,5 +1,5 @@
 /* Rebuild of the model from MODEL.md alone.
-   Usage: rebuild <abelian|ordered> <swap> <first_seed> <n_histories> */
+   Usage: rebuild <abelian|ordered> <swap> <first_seed> <n_histories> [writing on|off] [books on|off] */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -40,11 +40,13 @@ typedef struct {
     double soil, memory, hunger, bonus;
     int writes, policy, leader; /* leader = person id, -1 none */
     int lv[NC];
+    Person book; /* only len[] and r[][] are used */
     Rng rng;
 } Valley;
 
 static int LAW[6][6];
 static double SWAP;
+static int WRITING = 1, BOOKS = 1;
 static const double SUBST = 0.004;
 static int target[NC][NR][2];
 static Valley V[NV];
@@ -127,7 +129,26 @@ static void stock(Valley *v) {
         for (int i = 0; i < v->n; i++) if (v->p[i].id == v->leader) { found = 1; break; }
         if (!found) v->leader = -1;
     }
-    if (v->n == 0) { v->writes = 0; v->memory = 0; }
+    if (v->n == 0) { v->writes = 0; v->memory = 0; memset(&v->book, 0, sizeof v->book); }
+}
+
+/* 7.13: end of the year, after stock-taking */
+static void update_books(Valley *v) {
+    if (!BOOKS || !v->writes) return;
+    for (int c = 0; c < NC; c++) {
+        if (v->lv[c] <= level(&v->book, c)) continue;
+        for (int i = 0; i < v->n; i++) {
+            if (v->p[i].age < 16 || level(&v->p[i], c) != v->lv[c]) continue;
+            Person text;
+            memset(&text, 0, sizeof text);
+            copy_craft(&text, &v->p[i], c, 0.25, &v->rng);
+            if (level(&text, c) > level(&v->book, c)) {
+                v->book.len[c] = text.len[c];
+                memcpy(v->book.r[c], text.r[c], sizeof text.r[c]);
+            }
+            break;
+        }
+    }
 }
 
 static void accident(Valley *v, int size_level) {
@@ -193,7 +214,9 @@ static void live_year(Valley *v, double W) {
                     int l = level(&v->p[pick[k]], c);
                     if (l > bl) { bl = l; best = pick[k]; }
                 }
-                copy_craft(&v->p[i], &v->p[best], c, f, g);
+                const Person *src = &v->p[best];
+                if (BOOKS && v->writes && level(&v->book, c) > bl) src = &v->book;
+                copy_craft(&v->p[i], src, c, f, g);
             }
         }
     }
@@ -247,6 +270,7 @@ static void live_year(Valley *v, double W) {
     memcpy(v->p + v->n, born, nb * sizeof *born);
     v->n += nb;
     stock(v);
+    update_books(v);
 }
 
 static int sumlv(const Valley *v) { return v->lv[0] + v->lv[1] + v->lv[2] + v->lv[3]; }
@@ -321,8 +345,8 @@ static void do_settle(int me) {
     v->n = m;
     o->writes = v->writes;
     o->leader = -1;
-    o->hunger = 0;
-    o->bonus = 0;
+    memset(&o->book, 0, sizeof o->book);
+    memset(o->lv, 0, sizeof o->lv);
     stock(v);
     stock(o);
 }
@@ -361,7 +385,7 @@ static void council(int me) {
     ok[TEACH] = 1; score[TEACH] = 0.3 + 0.6 * ki + 0.15 * mem;
     ok[TRADE] = has_n; score[TRADE] = 0.3 + 0.3 * ki + 0.3 * cu + (higher ? 0.2 : 0);
     ok[RAID] = has_n; score[RAID] = -0.4 + 0.9 * bo + 1.2 * v->hunger - 0.4 * ki;
-    ok[WRITE] = !v->writes && K >= 3; score[WRITE] = -0.1 + 0.6 * ca + 0.22 * mem;
+    ok[WRITE] = WRITING && !v->writes && K >= 3; score[WRITE] = -0.1 + 0.6 * ca + 0.22 * mem;
     ok[SETTLE] = has_empty && v->n >= 30;
     score[SETTLE] = 0.2 + 0.5 * bo + 0.8 * (v->n / 100.0 < 1 ? v->n / 100.0 : 1);
     int act = -1; double best = 0;
@@ -394,6 +418,7 @@ static void history(uint64_t seed) {
         v->soil = 1; v->memory = v->hunger = v->bonus = 0;
         v->writes = 0; v->policy = EXPLORE; v->leader = -1;
         memset(v->lv, 0, sizeof v->lv);
+        memset(&v->book, 0, sizeof v->book);
         for (int k = 0; k < 20; k++) {
             int age = 5 + below(&v->rng, 35);
             new_person(&v->p[k], age, &v->rng);
@@ -418,12 +443,16 @@ static void history(uint64_t seed) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 5 || (strcmp(argv[1], "abelian") && strcmp(argv[1], "ordered"))) {
-        fprintf(stderr, "usage: %s abelian|ordered swap first_seed n\n", argv[0]);
+    if (argc < 5 || argc > 7 || (strcmp(argv[1], "abelian") && strcmp(argv[1], "ordered")) ||
+        (argc > 5 && strcmp(argv[5], "on") && strcmp(argv[5], "off")) ||
+        (argc > 6 && strcmp(argv[6], "on") && strcmp(argv[6], "off"))) {
+        fprintf(stderr, "usage: %s abelian|ordered swap first_seed n [writing on|off] [books on|off]\n", argv[0]);
         return 1;
     }
     build_law(!strcmp(argv[1], "ordered"));
     SWAP = atof(argv[2]);
+    if (argc > 5) WRITING = !strcmp(argv[5], "on");
+    if (argc > 6) BOOKS = !strcmp(argv[6], "on");
     uint64_t first = strtoull(argv[3], 0, 10);
     int n = atoi(argv[4]);
     for (int i = 0; i < NV; i++) V[i].p = malloc(MAXP * sizeof(Person));
@@ -432,8 +461,8 @@ int main(int argc, char **argv) {
         history(first + h);
         for (int k = 0; k < NM; k++) { sum[k] += M[k]; sq[k] += M[k] * M[k]; }
     }
-    printf("%s swap %s seeds %llu..%llu\n", argv[1], argv[2], (unsigned long long)first,
-           (unsigned long long)(first + n - 1));
+    printf("%s swap %s seeds %llu..%llu%s\n", argv[1], argv[2], (unsigned long long)first,
+           (unsigned long long)(first + n - 1), WRITING ? "" : " writing off");
     for (int k = 0; k < NM; k++) {
         double mean = sum[k] / n;
         double var = n > 1 ? (sq[k] - n * mean * mean) / (n - 1) : 0;

@@ -2,12 +2,10 @@
 
 Working title: **Change one law: paired simulated worlds with a guess written first**
 
-**Update 2026-12-24, after this draft:** the engine now has a `first_seed` setting and results record the commit of the guess (items 1
-and 7 of section 8 are possible now). Seven universes were run that way: see Dry World and Curious World in `docs/UNIVERSES.md`.
-The text below does not include them yet, except section 5.1.
+**Second round, 2026-12-24:** the model got books and every number below was measured again, on fresh seeds, with guesses pushed first (commit 9b070e4). The first round is kept in git tag `model-1`.
 
 Status: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
-number and table must be written by a script from `results/*.json`. The tables below were copied from those files on 2026-12-24.
+number and table must be written by a script from `results/*.json`. The tables of section 5 were made by script from those files, but the script is not in the repository yet.
 
 ## Abstract (draft)
 
@@ -16,10 +14,10 @@ test inside a simulated world. Each *universe* is a text file that changes one l
 checkable guess. The tool runs 5000 pairs of 1000-year histories, control and universe with the same seeds, and gives a verdict that
 asks for two things: a difference clear of chance at 95%, and a size of at least 5% of the control. A second universe switches the
 suspected cause off. As an example, we change how materials combine from the commutative group Z6 to the smallest non-commutative
-group S3, while the odds of a blind try stay equal. The guess, that crafts are forgotten more often, is not confirmed: the difference
-is real but about 1%. Deaths from accidents, which were not in the guess, rise from 65.5 to 145.5 per history, and the gap disappears
-when copying no longer flips the order. These are statements about the model, not about real societies. The guesses in this first set
-were put in checkable form after earlier results had been seen, so the set shows the method and is not a preregistered study.
+group S3, while the odds of a blind try stay equal. Copying a recipe sometimes flips the order of two materials. Deaths from accidents rise from 73.2 to 164.1 per history, and the gap
+disappears when copying no longer flips the order. Over 24 other laws the deaths rise step by step with the number of pairs where order matters. The increase holds in all 77 variants of the chosen
+numbers. Lost crafts barely change (+1.7%). These are statements about the model, not about real societies. The effect on accidents was found in an exploratory first round; the numbers here come from
+later runs on fresh seeds, with guesses committed first.
 
 ## 1. Introduction
 
@@ -99,6 +97,7 @@ The full description, in ODD form, is in [MODEL.md](MODEL.md). It was tested: a 
 - **Recipes.** A level has two targets. A recipe is four materials (a, b, c, d) and works when a·b and c·d hit the two targets.
 - **Copying.** At age 12 a child copies each craft from the best of 4 adults (10 if the valley teaches). Per pair: 3% order flip, 0.4%
   chance that one material is redrawn at random. In a valley that writes, both are multiplied by 0.25, and writing costs 8% of the food.
+- **Books.** A valley that writes keeps a book per craft with its best recipes. A child learns from the book when it is better than the adults met, so a craft can come back after its last expert dies.
 - **Accidents.** Someone who carries at least 3 power recipes, one of which does not work, or who fails an experiment at power level 3 or more, can kill people.
 - **Leaders.** Explore, teach, trade, raid, write, or settle. A score from traits, hunger and past losses, plus noise, decides.
 
@@ -159,98 +158,98 @@ In the example the cause is the order flip (`swap = 0` in both).
 
 ## 5. Results
 
-**Table 1. Verdicts.** 5000 pairs, 1000 years. Source: `predict` and `metrics` in `results/*.json`.
+All runs of the second round: 5000 pairs of 1000 years, seeds 50001 to 55000, guesses committed first (9b070e4). The guesses are repetitions: the first round had already shown the direction of each effect.
+
+**Table 1. Verdicts.** Source: `predict` and `metrics` in `results/*.json`.
 
 | Universe | Change | predict | Control | Universe | Difference (95%) | Change | Verdict |
 |---|---|---|---|---|---|---|---|
-| Order World * | Z6 to S3 | `losses up` | 49.30 | 49.87 | +0.57 ± 0.37 | +1.2% | too small to matter |
-| Order World, no flips | Z6 to S3, `swap = 0` in both | `accident_deaths same` | 66.04 | 65.05 | -0.99 ± 1.81 | -1.5% | right |
-| Forgetting World * | no writing | `craft down` | 22.67 | 22.99 | +0.33 ± 0.14 | +1.5% | wrong |
-| Long Lives * | life about 4 times longer | `losses down` | 49.30 | 48.51 | -0.79 ± 0.34 | -1.6% | too small to matter |
-
-\* The `predict` line was written after earlier results had been seen. Not a preregistration.
+| Order World | Z6 to S3 | `accident_deaths up` | 73.20 | 164.12 | +90.93 ± 3.47 | +124.2% | right |
+| Order World | Z6 to S3 | `losses up` | 43.02 | 43.75 | +0.74 ± 0.32 | +1.7% | too small to matter |
+| Order World, no flips | Z6 to S3, `swap = 0` in both | `accident_deaths same` | 72.76 | 72.56 | -0.19 ± 1.88 | -0.3% | right |
+| Forgetting World | no writing | `craft down` | 24.70 | 22.96 | -1.74 ± 0.15 | -7.0% | right |
+| Long Lives | life about 4 times longer | `craft up` | 24.70 | 34.55 | +9.86 ± 0.16 | +39.9% | right |
+| Long Lives | life about 4 times longer | `losses down` | 43.02 | 37.16 | -5.86 ± 0.29 | -13.6% | right |
 
 **Table 2. All measures** (differences with 95% interval).
 
 | Measure | Control | Order World | Forgetting World | Long Lives |
 |---|---|---|---|---|
-| `pop` | 156.27 | +0.54 ± 1.47 | +10.63 ± 1.50 | +110.97 ± 2.10 |
-| `peak` | 303.75 | -1.69 ± 1.22 | +1.61 ± 0.63 | +74.54 ± 1.66 |
-| `valleys` | 6.00 | 0.00 | 0.00 | 0.00 |
-| `craft` | 22.67 | -0.97 ± 0.15 | +0.33 ± 0.14 | +7.68 ± 0.14 |
-| `discoveries` | 37.82 | -0.51 ± 0.30 | +0.93 ± 0.27 | +42.04 ± 0.41 |
-| `losses` | 49.30 | +0.57 ± 0.37 | +1.19 ± 0.36 | -0.79 ± 0.34 |
-| `repairs` | 0.00 | +140.04 ± 1.43 | 0.00 | 0.00 |
-| `accidents` | 9.85 | +12.14 ± 0.41 | +3.99 ± 0.24 | +12.58 ± 0.26 |
-| `accident_deaths` | 65.50 | +80.00 ± 3.24 | +30.62 ± 2.06 | +113.16 ± 2.46 |
-| `wars` | 11.51 | -0.31 ± 0.15 | +0.07 ± 0.15 | -3.64 ± 0.15 |
-| `war_deaths` | 80.10 | -3.52 ± 1.20 | +4.11 ± 1.20 | +4.40 ± 1.51 |
-| `scripts` | 4.57 | +0.03 ± 0.04 | -4.57 ± 0.03 | +0.23 ± 0.04 |
+| `pop` | 161.65 | -0.12 ± 1.54 | +5.95 ± 1.51 | +117.78 ± 2.17 |
+| `peak` | 303.85 | -0.71 ± 1.23 | +1.36 ± 0.64 | +90.05 ± 1.82 |
+| `valleys` | 6.00 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| `craft` | 24.70 | -0.93 ± 0.17 | -1.74 ± 0.15 | +9.86 ± 0.16 |
+| `discoveries` | 38.20 | -0.31 ± 0.31 | +0.51 ± 0.28 | +43.91 ± 0.42 |
+| `losses` | 43.02 | +0.74 ± 0.32 | +7.35 ± 0.34 | -5.86 ± 0.29 |
+| `repairs` | 0.00 | +147.31 ± 1.45 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| `accidents` | 10.56 | +13.11 ± 0.42 | +3.27 ± 0.24 | +13.97 ± 0.26 |
+| `accident_deaths` | 73.20 | +90.93 ± 3.47 | +22.56 ± 2.09 | +139.41 ± 2.69 |
+| `wars` | 11.82 | -0.29 ± 0.15 | -0.26 ± 0.15 | -3.56 ± 0.15 |
+| `war_deaths` | 85.26 | -3.69 ± 1.26 | -0.99 ± 1.21 | +8.40 ± 1.65 |
+| `scripts` | 4.59 | +0.11 ± 0.04 | -4.59 ± 0.03 | +0.28 ± 0.04 |
 
-How to write it up:
-
-- **The guess was not confirmed.** Losses rise by about 1%, under the floor.
-- **The large effect was not guessed.** Accident deaths rise by 80.00 per history. Report it as exploratory.
+- **Order World.** Accident deaths more than double. Lost crafts rise by 1.7%, under the floor. In the first round the guess was about lost crafts, and the accidents were the surprise.
 - **The cause check supports the explanation.** Without flips, the accident gap is within ±5%.
-- **Forgetting World is a warning about the model.** Without writing, people have slightly *more* craft and more people. The model
-  probably makes writing too weak, so no conclusion about writing.
-- **Long Lives:** the large changes (`pop`, `craft`, `accident_deaths`) were not guessed and have no cause-off check yet.
+- **Forgetting World.** Without writing, people know less in the end and lose more crafts. In the first round writing did not help, because it stored nothing; books were added for that reason, so this
+  is a check of the new rule, not a discovery ([SENSITIVITY.md](../SENSITIVITY.md)). Writing still costs people: without it there are 3.7% more.
+- **Long Lives.** People know more (right). Lost crafts fall by 13.6%, more than I expected: my words said "too small to matter", as in the first round (-1.6%). Books may be the reason. Not tested.
+- **Curious World** (5 times as many experiments): discoveries 38.2 to 142.4, accident deaths 73.2 to 373.9, both guessed. With no wrong materials the deaths still rise
+  (44.0 to 244.9). Knowledge reaches the maximum of 40, so the model cannot show how far it would go.
 
-### 5.1 Main example: a wrong guess, a named cause, and a test of the cause
+### 5.1 Main example of the method: a wrong guess, a named cause, and a test of the cause
 
-This is now the best example for the paper: every guess was committed before its run, on seeds not used before (10001 to 15000).
-5000 pairs each. Source: `results/dry-world*.json`.
+First round: we guessed that droughts four times as often (`drought` 0.025 to 0.1) bring fewer people. **Wrong:** there were 9% more. First explanation, raids: rejected by a run without raids.
+Second explanation, soil that recovers while there are fewer people: written down (4e4640b), then tested with constant soil, and right. Second round, with books and fresh seeds:
 
-**Table 3. Droughts four times as often** (`drought` 0.025 to 0.1). Guess in every row: `pop down`.
+**Table 3. Droughts four times as often.** Source: `results/dry-world*.json`.
 
-| World | Soil | Control `pop` | With droughts | Difference (95%) | Change | Verdict | Guess commit |
+| World | Soil | Control `pop` | With droughts | Difference (95%) | Change | predict | Verdict |
 |---|---|---|---|---|---|---|---|
-| Dry World | live | 156.6 | 171.2 | +14.7 ± 1.5 | +9% | wrong | e5f7cb7 |
-| no raids | live | 146.1 | 157.1 | +11.0 ± 1.3 | +7.5% | wrong | e5f7cb7 |
-| constant soil | 0.5 | 350.0 | 327.8 | -22.2 ± 2.7 | -6.3% | right | 4e4640b |
-| constant soil, no raids | 0.5 | 357.7 | 334.1 | -23.6 ± 2.7 | -6.6% | right | 4e4640b |
-| constant poor soil | 0.35 | 207.4 | 193.1 | -14.3 ± 1.9 | -6.9% | right | 4e4640b |
+| Dry World | live | 161.7 | 175.0 | +13.4 ± 1.6 | +8.3% | `pop up` | right |
+| no raids | live | 149.8 | 161.2 | +11.4 ± 1.4 | +7.6% | `pop up` | right |
+| constant soil | 0.5 | 377.2 | 349.5 | -27.7 ± 2.9 | -7.4% | `pop down` | right |
+| constant soil, no raids | 0.5 | 385.2 | 358.9 | -26.3 ± 2.9 | -6.8% | `pop down` | right |
+| constant poor soil | 0.35 | 216.7 | 201.0 | -15.6 ± 2.0 | -7.2% | `pop down` | right |
 
-- **Order of events:** guess, wrong verdict, first explanation (raids) rejected by a check, second explanation (soil) written down, then tested.
 - **Reading:** the sign of the drought effect depends on whether soil can recover. This holds for the model only.
 - **Limits:** constant soil also changes the size of the population, so the worlds are not equal in everything else. The soil rates
-  (+0.01 in plenty, -0.004 otherwise) are assumptions. Vary them before claiming more. The second set reuses the seeds of the first.
+  (+0.01 in plenty, -0.004 otherwise) are assumptions, varied in section 5.2.
 - **To find in the literature:** disturbance or lower harvests that raise a renewable resource and its users later.
 
 ### 5.2 Sensitivity: which findings survive other numbers
 
-18 chosen numbers, each at a lower and a higher value (half and double for 15 of them), then 40 random worlds where all change together. Guesses committed
-first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SENSITIVITY.md`, source `results/sweeps/*.json`.
+18 chosen numbers, each at a lower and a higher value (half and double for 15 of them), then 40 random worlds where all change together. 1000 pairs per row, seeds 60001 to 61000.
+Full tables: `docs/SENSITIVITY.md`, source `results/sweeps/*.json`.
 
 | Finding | One at a time | All at once | Guess |
 |---|---|---|---|
-| Order World, `accident_deaths up` | 37 of 37 (+65% to +221%) | 40 of 40 (+42% to +286%) | right |
-| Dry World, `pop up` | 29 of 37 | 24 of 40, clearly reversed in 5 | wrong by one (at least 25) |
+| Order World, `accident_deaths up` | 37 of 37 (+66% to +200%) | 40 of 40 (+38% to +269%) | at least 75 of 77: right |
+| Dry World, `pop up` | 28 of 37 | 22 of 40, clearly reversed in 5 | 45 to 61 of 77: right |
 
-- **Order World** is now a planned confirmation on fresh seeds, and the effect grows with the flip rate. This is the strongest candidate for the main claim.
+- **Order World** holds everywhere, in both rounds, and the effect grows with the flip rate. This is the main claim.
 - **Dry World** is conditional: it needs hunger that cuts the population and soil that recovers fast enough. It shows why the sweep belongs in the method.
 
 ### 5.3 Main result: harm grows with how much order matters
 
-24 random laws in six steps, 2000 pairs per law, seeds 30001 to 32000. In every law each row and column of the table holds all six materials
-once, so blind luck and the harm of one wrong material are equal. Plan and five guesses committed first (4beb64f). Source:
+24 random laws in six steps, 2000 pairs per law, seeds 70001 to 72000. In every law each row and column of the table holds all six materials
+once, so blind luck and the harm of one wrong material are equal. The same five guesses as in the first round. Source:
 `results/sweeps/order-steps.json`. Measure: accident deaths.
 
 | Pairs where order matters | Control | Mean of 4 laws | Lowest to highest law | Change | Verdict "right" |
 |---|---|---|---|---|---|
-| 0 of 36 | 64.0 | 64.8 | 64.2 to 65.5 | +1% | 0 of 4 |
-| 6 of 36 | 64.0 | 93.7 | 92.9 to 95.5 | +46% | 4 of 4 |
-| 12 of 36 | 64.0 | 119.6 | 117.9 to 121.5 | +87% | 4 of 4 |
-| 18 of 36 | 64.0 | 146.1 | 141.1 to 152.2 | +128% | 4 of 4 |
-| 24 of 36 | 64.0 | 166.8 | 164.1 to 170.1 | +161% | 4 of 4 |
-| 30 of 36 | 64.0 | 184.8 | 182.0 to 186.5 | +189% | 4 of 4 |
-| 30 of 36, no flips when copying | 64.8 | 64.3 | 61.9 to 66.4 | -1% | 0 of 4 |
+| 0 of 36 | 72.6 | 71.5 | 70.3 to 72.4 | -2% | 0 of 4 |
+| 6 of 36 | 72.6 | 105.1 | 103.4 to 106.7 | +45% | 4 of 4 |
+| 12 of 36 | 72.6 | 133.1 | 130.3 to 135.4 | +83% | 4 of 4 |
+| 18 of 36 | 72.6 | 165.0 | 160.7 to 169.9 | +127% | 4 of 4 |
+| 24 of 36 | 72.6 | 187.3 | 184.7 to 192.2 | +158% | 4 of 4 |
+| 30 of 36 | 72.6 | 211.5 | 209.3 to 212.6 | +191% | 4 of 4 |
+| 30 of 36, no flips when copying | 71.7 | 71.5 | 70.7 to 72.8 | -0% | 0 of 4 |
 
-All five guesses were right: the mean rises at every step; all 20 laws from 6 up get "right"; no law at 0 does; Order World's own law (18 of 36, 139.8)
+All five guesses were right, in both rounds: the mean rises at every step; all 20 laws from 6 up get "right"; no law at 0 does; Order World's own law (18 of 36, 157.8)
 lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws of one step never overlap with those of the next.
 
 - **Claim:** in this model, copying that sometimes flips two steps causes more accident deaths the more pairs depend on order, and none extra when it cannot flip.
-- **Slightly less than a straight line:** the first step adds about 29 deaths, the last about 18. Reason not tested.
+- **Slightly less than a straight line:** the first step adds about 34 deaths, the last about 24. Reason not tested.
 - **Expected objection:** "a flip can only do harm where order matters, so the direction is obvious." True. What the model adds is the size, how it bends, that
   it holds over many laws, and that lost knowledge barely moves in Order World while deaths double (section 5). Say this openly in the paper.
 - **Not measured here:** lost knowledge at each step. The sweep stores one measure per plan.
@@ -263,14 +262,12 @@ lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws
 
 ## 6. Threats to validity
 
-1. **Guesses after results.** Order World, Forgetting World and Long Lives were explored first (for Forgetting World and Long Lives, 2000 pairs in
-   `docs/UNIVERSES.md`), and got their `predict` line later. For the check universe, the files do not show when the guess was written.
-2. **Nothing proves the time of a guess.** The first commit contains guesses and results together.
-3. **Chosen parameters.** Rates such as the 3% flip or the accident chance are assumptions. The size of the accident effect surely
-   depends on them. Not tested.
+1. **Guesses that repeat known results.** The second round has guesses committed first and fresh seeds, but the direction of every effect was known from the first round. It confirms; it does not discover.
+2. **A model changed after results.** Books were added because writing did not help. All results were then repeated, and the first round is kept in git tag `model-1`.
+3. **Chosen parameters.** Rates such as the 3% flip or the accident chance are assumptions. Section 5.2 varies 18 of them. Leader scores, death rates by age and craft bonuses were not varied.
 4. **Twelve measures.** At 95%, 12 measures give on average 0.6 false "clear" results per run if nothing is real. The accident effect is far
    outside this. The small ones (`losses` in Order World) are close to a corrected limit.
-5. **Shared control.** All universes use seeds 1 to 5000 and the same control histories, so the comparisons are not independent.
+5. **Shared control.** The universes of section 5 use seeds 50001 to 55000 and most share the same control histories, so the comparisons are not independent.
 6. **Pairs drift apart.** Founders and targets are the same, but each valley draws numbers in sequence. After the first difference the draws
    no longer match (see Klein et al.). The interval stays valid, but we may gain little precision from pairing. Not measured.
 7. **The floor is relative to the control.** When the control is zero (`repairs`), any clear difference passes. Such measures need an absolute floor.
@@ -300,8 +297,8 @@ lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws
 | 4 | Related work | First check done (section 2.1). Read the works marked there, in full | yes |
 | 5 | Model description | Done, and tested by a rebuild ([MODEL.md](MODEL.md)). Still open: a rebuild by an independent person | done |
 | 6 | Model validation | Compare with at least one known pattern (for example population size and skill loss), or say clearly that it is a toy model | yes |
-| 7 | New seeds | Accident result repeated on seeds 20001 to 21000 (section 5.2) | done |
-| 8 | Fix writing | Forgetting World shows it is too weak. Fix, test, then rerun everything | yes |
+| 7 | New seeds | All results repeated on fresh seeds (section 5) | done |
+| 8 | Fix writing | Done: books, tests, everything repeated on fresh seeds (section 5) | done |
 | 9 | Other floors | Repeat the verdicts at 2% and 10% | yes |
 | 10 | More law tables | Done: 24 laws in six steps (section 5.3) | done |
 | 11 | AI-led histories | Only one exists. Many seeds, a rule-led control, hints removed, or leave it out | only if AI stays in the paper |

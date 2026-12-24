@@ -9,9 +9,9 @@ One card per universe. Fill the card before running it, so the guess is on recor
 | 1 | Order World | joining matter is not abelian | Z6 | does knowledge survive? | done with rule-based people |
 | 2 | Order World, AI leaders | the six leaders are an AI model | universe 1 | do they notice the law, write earlier? | next |
 | 3 | No gods | no shared belief, ritual or sacred authority can form | same world where they can | do groups still cooperate past ~150 people? | idea |
-| 4 | Forgetting World | nothing can be written, ever | writing allowed | how much knowledge can heads hold? | done, guess wrong |
+| 4 | Forgetting World | nothing can be written, ever | writing allowed | how much knowledge can heads hold? | done: people know less, once writing has books |
 | 5 | Leaky World | energy is not conserved: fires slowly grow | normal fire | does plenty bring peace or accidents? | idea |
-| 6 | Long Lives | people live about 4 times longer | normal lives | fewer lost crafts, or frozen ideas? | done, guess mostly wrong |
+| 6 | Long Lives | people live about 4 times longer | normal lives | fewer lost crafts, or frozen ideas? | done: 14% fewer lost crafts |
 | 7 | No Lies | everyone can see a false statement | lies possible | what happens to trade and war? | idea |
 
 Universe 3 needs care: an AI model has read our whole history, religion included, so telling it "there is no
@@ -40,3 +40,8 @@ First guesses saved before the run (commit e5f7cb7).
 - **Curious World.** Both guesses right: discoveries 37.7 to 156.2, accident deaths 64.9 to 402.7. The check with no wrong
   materials still shows it (39.5 to 284.3), so failed experiments kill by themselves. Craft knowledge reaches the maximum of 40,
   so the model cannot show how far it would really go.
+
+## Second round, with books (5000 pairs, seeds 50001 to 55000, 2026-12-24)
+
+The sections above are the first round (git tag `model-1`). Then valleys that write got books, and every universe was run again.
+Current numbers: README, and section 5 of `docs/draft/PAPER.md`.
