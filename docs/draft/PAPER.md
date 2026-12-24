@@ -181,6 +181,19 @@ This is now the best example for the paper: every guess was committed before its
   (+0.01 in plenty, -0.004 otherwise) are assumptions. Vary them before claiming more. The second set reuses the seeds of the first.
 - **To find in the literature:** disturbance or lower harvests that raise a renewable resource and its users later.
 
+### 5.2 Sensitivity: which findings survive other numbers
+
+18 chosen numbers, each at a lower and a higher value (half and double for 15 of them), then 40 random worlds where all change together. Guesses committed
+first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SENSITIVITY.md`, source `results/sweeps/*.json`.
+
+| Finding | One at a time | All at once | Guess |
+|---|---|---|---|
+| Order World, `accident_deaths up` | 37 of 37 (+65% to +221%) | 40 of 40 (+42% to +286%) | right |
+| Dry World, `pop up` | 29 of 37 | 24 of 40, clearly reversed in 5 | wrong by one (at least 25) |
+
+- **Order World** is now a planned confirmation on fresh seeds, and the effect grows with the flip rate. This is the strongest candidate for the main claim.
+- **Dry World** is conditional: it needs hunger that cuts the population and soil that recovers fast enough. It shows why the sweep belongs in the method.
+
 **Not evidence, only demonstrations.**
 
 - AI-led pilot: one history of 100 years where an AI model chose for the six leaders. 3 of 6 valleys wrote recipes down
@@ -220,13 +233,13 @@ This is now the best example for the paper: every guess was committed before its
 
 | # | Missing | What to do | Must have? |
 |---|---|---|---|
-| 1 | True preregistration | Done for Dry World and Curious World and their checks. Order World still needs it | yes |
-| 2 | Sensitivity analysis | Vary `swap`, `substitute`, `experiment`, `drought`, `script_factor`, `script_cost` one at a time, then together. Accident chances and soil rates are fixed in the code and need settings | yes |
+| 1 | True preregistration | Done for Dry World, Curious World, and the accident result of Order World (section 5.2) | done |
+| 2 | Sensitivity analysis | Done for 18 numbers, one at a time and together (section 5.2). Still open: leader scores, death rates, craft bonuses | mostly done |
 | 3 | Multiple comparisons | One main measure per universe, a correction for the others | yes |
 | 4 | Related work | The TO FIND list, read in full | yes |
 | 5 | Model description | Full ODD text | yes |
 | 6 | Model validation | Compare with at least one known pattern (for example population size and skill loss), or say clearly that it is a toy model | yes |
-| 7 | New seeds | A "first seed" setting, repeat the accident result on seeds never used | yes |
+| 7 | New seeds | Accident result repeated on seeds 20001 to 21000 (section 5.2) | done |
 | 8 | Fix writing | Forgetting World shows it is too weak. Fix, test, then rerun everything | yes |
 | 9 | Other floors | Repeat the verdicts at 2% and 10% | yes |
 | 10 | More law tables | Other fair 6x6 tables with more or less order dependence: does the effect grow with it? | would make the paper stronger |
