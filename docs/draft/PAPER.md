@@ -28,8 +28,9 @@ were put in checkable form after earlier results had been seen, so the set shows
 - **Research question.** Can a small fixed procedure (one change, guess first, paired control, cause-off check) separate a real effect
   of a changed law from chance, from trivial effects, and from a wrong explanation?
 - **Example question.** Does knowledge that is copied from person to person survive less well when the order of operations matters?
-- **What is new, to be checked against the literature:** not the parts, which are known, but their combination in one tool that refuses to
-  run without a guess; and a pair of worlds that differ in commutativity only.
+- **What is new (first check on 2026-12-24, section 2.1):** lead with the finding, not with the tool. We found no earlier model that compares a
+  world where order matters with one where it does not, at equal blind luck, with copying that can flip the order. The tool is a method
+  section: each of its parts exists elsewhere.
 
 ## 2. Related work
 
@@ -44,16 +45,49 @@ Only pages that were opened on 2026-12-24 are cited. For most, only the abstract
 | Loss of skills in small populations | Henrich (2004), American Antiquity 69(2), 197-214, [abstract](https://www.cambridge.org/core/journals/american-antiquity/article/abs/demography-and-cultural-evolution-how-adaptive-cultural-processes-can-produce-maladaptive-lossesthe-tasmanian-case/8CD08CC61E6FACF59EC02659B2BDA43C) | The closest classic model: copying errors and population size |
 | Societies of AI agents | Park et al. (2023), [arXiv:2304.03442](https://arxiv.org/abs/2304.03442) | Background for AI-led valleys |
 
+### 2.1 Is it new? (searched 2026-12-24)
+
+**Verdict: the order comparison looks new so far. The tool alone is not new enough.** This rests on about 20 web searches and on the papers
+below, not on a systematic review. "We found none" is not "there is none".
+
+**The finding: worlds with and without order.**
+
+| Work | What it does | Difference from ours | Read |
+|---|---|---|---|
+| Miu, Morgan (2020), [Evolutionary Human Sciences 2, e43](https://doi.org/10.1017/ehs.2020.42) | Agents copy recipes of 10 steps, a step depends on the two before it | Errors replace a step, never swap two. No world without order. No accidents | main text |
+| Scanlon, Lobb, Tehrani, Kendal (2019), [Evolutionary Human Sciences 1, e17](https://doi.org/10.1017/ehs.2019.17) | Copying errors in knots made of two parts in sequence | Closest idea of error on ordered parts. No swap of two steps, no comparison of laws, no harm | main text |
+| Yaman, Tian, Lindström (2026), [PNAS, arXiv:2510.12837](https://arxiv.org/abs/2510.12837) | People and agents combine items | Counts combinations ignoring order | part |
+| Derex, Boyd (2015), [The foundations of the human cultural niche](https://www.nature.com/articles/ncomms9398) | Well-known tool-building game | A 2024 methods paper is reported to say item order has no effect | search excerpt only |
+| Mesoudi, O'Brien (2008), The learning and transmission of hierarchical cultural recipes, Biological Theory 3, 63-72 | Agents learn action sequences whole or in parts | **Must be read:** the most likely place for an earlier version of our idea | search excerpt only |
+| Charbonneau (2015), All innovations are equal, but some more than others, Biological Theory 10, 322-335 | How recipes can be modified | **Must be read:** may discuss changing the order of steps | search excerpt only |
+| Thompson et al. (2022), [Science 376](https://doi.org/10.1126/science.abn0915) | People pass on algorithms | To read | title only |
+
+**A good opening for the introduction:** at least one recent study of this kind ignores order by design, while many real techniques depend on it.
+
+**The tool.**
+
+| Part of `pu` | Already exists in |
+|---|---|
+| Machine-readable guess, automatic runs and test | Lorig et al. (2017), [Winter Simulation Conference](https://www.informs-sim.org/wsc17papers/includes/files/106.pdf); Doud, Yilmaz (2017), [same conference](https://www.informs-sim.org/wsc17papers/includes/files/102.pdf), tried on an agent-based model of liver cells |
+| Minimum size inside the guess | Lorig et al. (2017): their example tests "more than 10%" |
+| Commit that proves the guess came first | Kassis (2026), [arXiv:2612.15554](https://arxiv.org/abs/2612.15554), for AI research agents. Its author warns that a commit cannot show whether a result was seen before |
+| Same seeds in both worlds | Klein et al. (2024), above |
+| Sensitivity plan written in advance | Vaccaro (2026), [arXiv:2606.11217](https://arxiv.org/abs/2606.11217) |
+| Second run with the suspected cause switched off, as a fixed step | not found as a step of such a tool, but switching a part off is common practice |
+
+So the honest claim for the tool is "a small, open combination of known practices for agent-based models". Lorig's 2019 book,
+*Hypothesis-Driven Simulation Studies*, could not be opened and must be read before even that claim.
+
+**The population size debate.** Vaesen et al. (2016, PNAS) argue that models like Henrich's give a link between population and complexity only under
+narrow conditions; Henrich et al. replied the same year. We also copy from the best of a few adults, so reviewers will ask. Read both (search excerpts only so far).
+
 Still to search:
 
-- Critiques of the population size and skill loss models: TO FIND
-- Copying error and cumulative culture, "transmission chain" experiments: TO FIND
-- Operations whose order matters in models of technology or recipes, non-commutative models of invention: TO FIND
-- Smallest effect size of interest and equivalence tests (our "same" verdict): TO FIND
+- Harm or death caused by copying errors in a model: one search, nothing found, search again
+- Chemistry, cooking and craft studies where the order of steps causes accidents: TO FIND
 - Multiple comparisons in simulation studies: TO FIND
 - Validation of agent-based models, pattern-oriented modelling: TO FIND
 - AI models as agents: known biases and repeatability: TO FIND
-- Existing "what-if" simulation tools with a hypothesis step: TO FIND
 
 ## 3. Model (short form, the full ODD description is missing)
 
@@ -236,7 +270,7 @@ first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SE
 | 1 | True preregistration | Done for Dry World, Curious World, and the accident result of Order World (section 5.2) | done |
 | 2 | Sensitivity analysis | Done for 18 numbers, one at a time and together (section 5.2). Still open: leader scores, death rates, craft bonuses | mostly done |
 | 3 | Multiple comparisons | One main measure per universe, a correction for the others | yes |
-| 4 | Related work | The TO FIND list, read in full | yes |
+| 4 | Related work | First check done (section 2.1). Read the works marked there, in full | yes |
 | 5 | Model description | Full ODD text | yes |
 | 6 | Model validation | Compare with at least one known pattern (for example population size and skill loss), or say clearly that it is a toy model | yes |
 | 7 | New seeds | Accident result repeated on seeds 20001 to 21000 (section 5.2) | done |
@@ -247,4 +281,4 @@ first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SE
 | 12 | Figures and tables by script | As the research workflow requires | yes |
 
 **Honest view.** Today this is a good tutorial and a tool note. Items 1, 2, 4 and 7 decide if it can be a paper. A natural main claim, if
-item 10 works, is: "in this model, harm from copying errors grows with how much order matters".
+item 10 works, is: "in this model, harm from copying errors grows with how much order matters". Item 10 is now the most useful next run.
