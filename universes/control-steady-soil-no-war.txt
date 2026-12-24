@@ -1,0 +1,6 @@
+name = Our kind of world, soil always 0.5, no raids
+change = check: soil never wears out or recovers
+guess = none
+soil = 0.5
+war = off
+control = control-steady-soil-no-war

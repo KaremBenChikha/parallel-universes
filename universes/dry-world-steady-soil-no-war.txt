@@ -1,0 +1,9 @@
+name = Dry World, soil always 0.5, no raids
+change = check: soil never wears out or recovers
+guess = fewer people: without recovering soil, droughts only take food away
+soil = 0.5
+war = off
+drought = 0.1
+first_seed = 10001
+control = control-steady-soil-no-war
+predict = pop down

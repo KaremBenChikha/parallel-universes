@@ -1,0 +1,5 @@
+name = Our kind of world, soil always 0.35
+change = check: soil never wears out or recovers
+guess = none
+soil = 0.35
+control = control-poor-steady-soil
