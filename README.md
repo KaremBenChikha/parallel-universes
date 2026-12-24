@@ -53,7 +53,7 @@ have 6 materials and equal blind luck, so only order differs.
 | Universe | Guess | Verdict | What moved |
 |---|---|---|---|
 | Order World | knowledge is lost more often | real but too small (+1%) | accident deaths 65.5 to 145.5 |
-| Order World, no swap mistakes (check) | the accident gap disappears | right | nothing |
+| Order World, no swap mistakes (check) | the accident gap disappears | right | only repairs, 0 to 3.3 |
 | Forgetting World | knowledge stops lower | wrong | accident deaths 65.5 to 96.1, people +7% |
 | Long Lives | fewer crafts forgotten | real but too small (-2%) | knowledge +34%, raids -32%, accident deaths 65.5 to 178.7 |
 
