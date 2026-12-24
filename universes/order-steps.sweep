@@ -1,0 +1,50 @@
+# How much does order matter? Laws where 0, 6, 12, 18, 24 or 30 of the 36 pairs give something else when flipped (30 is the most possible:
+# a material joined with itself cannot be flipped). Four random laws per step. In every law each row and each column holds all six
+# materials once, so blind luck and the harm of one wrong material are the same everywhere. Order World's own law (18) is the first row.
+# Guess: 1. mean accident deaths rise at every step. 2. every law from 6 up gets "right". 3. no law at 0 gets "right".
+# 4. Order World's own law lands between the means of steps 12 and 24. 5. without flips, no law at 30 gets "right".
+predict = accident_deaths up
+first_seed = 30001
+pairs = 2000
+
+# 0 of 36
+world law = 143205 410532 305421 254310 032154 521043
+world law = 543201 451032 314520 205413 032154 120345
+world law = 152043 531420 215304 043152 420531 304215
+world law = 501324 052431 125043 340152 234510 413205
+
+# 6 of 36
+world law = 425013 532140 253401 014532 140325 301254
+world law = 210345 154230 043521 325104 431052 502413
+world law = 053124 514032 342501 205413 130245 421350
+world law = 403512 031245 514320 325104 142053 250431
+
+# 12 of 36
+world law = 405213 043125 231540 512304 324051 150432
+world law = 324015 540123 405231 012354 153402 231540
+world law = 523014 432501 340152 051423 104235 215340
+world law = 014325 152034 243501 305412 420153 531240
+
+# 18 of 36
+world law = 512430 405312 231045 340251 124503 053124
+world law = 250314 312405 024531 143250 405123 531042
+world law = 024135 201453 340512 135240 452301 513024
+world law = 142350 024531 215403 351042 430215 503124
+
+# 24 of 36
+world law = 210543 041352 534210 423105 152034 305421
+world law = 254013 302541 140325 523104 031452 415230
+world law = 451023 304251 045132 132405 213540 520314
+world law = 340215 152430 524103 013542 231054 405321
+
+# 30 of 36
+world law = 135402 421053 054231 210345 342510 503124
+world law = 405213 340521 214035 023154 531402 152340
+world law = 301524 254031 530142 042315 415203 123450
+world law = 103245 251304 430521 542130 314052 025413
+
+# 30 of 36 again, but copying never flips the order
+swap = 0, world law = 135402 421053 054231 210345 342510 503124
+swap = 0, world law = 405213 340521 214035 023154 531402 152340
+swap = 0, world law = 301524 254031 530142 042315 415203 123450
+swap = 0, world law = 103245 251304 430521 542130 314052 025413

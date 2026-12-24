@@ -1,0 +1,7 @@
+# Used by order-steps.sweep, which tries many laws. This file holds Order World's own law, as the reference row.
+name = Order Steps
+change = order matters a little, a lot, or almost always
+guess = the more often order matters, the more accident deaths
+law = ordered
+first_seed = 30001
+predict = accident_deaths up
