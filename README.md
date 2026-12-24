@@ -66,6 +66,9 @@ have 6 materials and equal blind luck, so only order differs.
 The constant soil check came later: guess pushed in commit 4e4640b before its run, on the same seeds.
 The others got their checkable guess after earlier results had been seen.
 
+**Main result:** the more often order matters, the more people die in accidents, step by step: 64 deaths per history when it never matters, 185 when it
+matters in 30 of 36 pairs, over 24 different laws ([details](docs/SENSITIVITY.md)). Guess pushed before the run.
+
 **Do they survive other numbers?** Tested with `pu sweep` ([details](docs/SENSITIVITY.md)): Order World's accident deaths hold in all 77 variants.
 Dry World's extra people hold in only 24 of 40 random worlds, so that result depends on the numbers we chose.
 

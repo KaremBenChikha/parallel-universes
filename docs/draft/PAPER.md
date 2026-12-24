@@ -228,6 +228,31 @@ first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SE
 - **Order World** is now a planned confirmation on fresh seeds, and the effect grows with the flip rate. This is the strongest candidate for the main claim.
 - **Dry World** is conditional: it needs hunger that cuts the population and soil that recovers fast enough. It shows why the sweep belongs in the method.
 
+### 5.3 Main result: harm grows with how much order matters
+
+24 random laws in six steps, 2000 pairs per law, seeds 30001 to 32000. In every law each row and column of the table holds all six materials
+once, so blind luck and the harm of one wrong material are equal. Plan and five guesses committed first (4beb64f). Source:
+`results/sweeps/order-steps.json`. Measure: accident deaths.
+
+| Pairs where order matters | Control | Mean of 4 laws | Lowest to highest law | Change | Verdict "right" |
+|---|---|---|---|---|---|
+| 0 of 36 | 64.0 | 64.8 | 64.2 to 65.5 | +1% | 0 of 4 |
+| 6 of 36 | 64.0 | 93.7 | 92.9 to 95.5 | +46% | 4 of 4 |
+| 12 of 36 | 64.0 | 119.6 | 117.9 to 121.5 | +87% | 4 of 4 |
+| 18 of 36 | 64.0 | 146.1 | 141.1 to 152.2 | +128% | 4 of 4 |
+| 24 of 36 | 64.0 | 166.8 | 164.1 to 170.1 | +161% | 4 of 4 |
+| 30 of 36 | 64.0 | 184.8 | 182.0 to 186.5 | +189% | 4 of 4 |
+| 30 of 36, no flips when copying | 64.8 | 64.3 | 61.9 to 66.4 | -1% | 0 of 4 |
+
+All five guesses were right: the mean rises at every step; all 20 laws from 6 up get "right"; no law at 0 does; Order World's own law (18 of 36, 139.8)
+lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws of one step never overlap with those of the next.
+
+- **Claim:** in this model, copying that sometimes flips two steps causes more accident deaths the more pairs depend on order, and none extra when it cannot flip.
+- **Slightly less than a straight line:** the first step adds about 29 deaths, the last about 18. Reason not tested.
+- **Expected objection:** "a flip can only do harm where order matters, so the direction is obvious." True. What the model adds is the size, how it bends, that
+  it holds over many laws, and that lost knowledge barely moves in Order World while deaths double (section 5). Say this openly in the paper.
+- **Not measured here:** lost knowledge at each step. The sweep stores one measure per plan.
+
 **Not evidence, only demonstrations.**
 
 - AI-led pilot: one history of 100 years where an AI model chose for the six leaders. 3 of 6 valleys wrote recipes down
@@ -276,9 +301,9 @@ first (73bb543), 1000 pairs per row, seeds 20001 to 21000. Full tables: `docs/SE
 | 7 | New seeds | Accident result repeated on seeds 20001 to 21000 (section 5.2) | done |
 | 8 | Fix writing | Forgetting World shows it is too weak. Fix, test, then rerun everything | yes |
 | 9 | Other floors | Repeat the verdicts at 2% and 10% | yes |
-| 10 | More law tables | Other fair 6x6 tables with more or less order dependence: does the effect grow with it? | would make the paper stronger |
+| 10 | More law tables | Done: 24 laws in six steps (section 5.3) | done |
 | 11 | AI-led histories | Only one exists. Many seeds, a rule-led control, hints removed, or leave it out | only if AI stays in the paper |
 | 12 | Figures and tables by script | As the research workflow requires | yes |
 
 **Honest view.** Today this is a good tutorial and a tool note. Items 1, 2, 4 and 7 decide if it can be a paper. A natural main claim, if
-item 10 works, is: "in this model, harm from copying errors grows with how much order matters". Item 10 is now the most useful next run.
+item 10 works, is: "in this model, harm from copying errors grows with how much order matters". Item 10 now works (section 5.3).

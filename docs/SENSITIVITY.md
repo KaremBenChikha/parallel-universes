@@ -100,3 +100,22 @@ Numbers below are copied by script from `results/sweeps/*.json`.
 | `drought_harvest = 0.8` | 154.6 | 152.6 | -2.1 ± 3.2 | -1.3% | wrong |
 | `world drought = 0.05` | 157.6 | 161.1 | +3.5 ± 3.3 | +2.2% | too small to matter |
 | `world drought = 0.2` | 157.6 | 191.2 | +33.6 ± 3.8 | +21.3% | right |
+
+## Order Steps: the more order matters, the more accident deaths
+
+24 random laws in six steps, 2000 pairs per law, seeds 30001 to 32000. In every law each row and column of the table holds all six materials
+once, so blind luck and the harm of one wrong material are equal. Plan and five guesses committed first (4beb64f). Source:
+`results/sweeps/order-steps.json`. Measure: accident deaths.
+
+| Pairs where order matters | Control | Mean of 4 laws | Lowest to highest law | Change | Verdict "right" |
+|---|---|---|---|---|---|
+| 0 of 36 | 64.0 | 64.8 | 64.2 to 65.5 | +1% | 0 of 4 |
+| 6 of 36 | 64.0 | 93.7 | 92.9 to 95.5 | +46% | 4 of 4 |
+| 12 of 36 | 64.0 | 119.6 | 117.9 to 121.5 | +87% | 4 of 4 |
+| 18 of 36 | 64.0 | 146.1 | 141.1 to 152.2 | +128% | 4 of 4 |
+| 24 of 36 | 64.0 | 166.8 | 164.1 to 170.1 | +161% | 4 of 4 |
+| 30 of 36 | 64.0 | 184.8 | 182.0 to 186.5 | +189% | 4 of 4 |
+| 30 of 36, no flips when copying | 64.8 | 64.3 | 61.9 to 66.4 | -1% | 0 of 4 |
+
+All five guesses were right: the mean rises at every step; all 20 laws from 6 up get "right"; no law at 0 does; Order World's own law (18 of 36, 139.8)
+lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws of one step never overlap with those of the next.
