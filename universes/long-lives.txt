@@ -1,5 +1,6 @@
 name = Long Lives
 change = people live about 4 times longer, with the same number of children
-guess = fewer crafts are forgotten
+guess = people know more in the end (right), lose crafts a little less often (too small to matter)
 lifespan = 4
-predict = losses down
+predict = craft up, losses down
+first_seed = 50001

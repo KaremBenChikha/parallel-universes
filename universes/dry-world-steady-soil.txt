@@ -3,6 +3,6 @@ change = check: soil never wears out or recovers
 guess = fewer people: without recovering soil, droughts only take food away
 soil = 0.5
 drought = 0.1
-first_seed = 10001
 control = control-steady-soil
 predict = pop down
+first_seed = 50001

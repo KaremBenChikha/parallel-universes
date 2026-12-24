@@ -5,3 +5,4 @@ law = ordered
 swap = 0
 control = control-no-swap
 predict = accident_deaths same
+first_seed = 50001

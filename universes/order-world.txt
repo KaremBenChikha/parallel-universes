@@ -1,5 +1,6 @@
 name = Order World
 change = joining matter is not abelian
-guess = knowledge is lost more often
+guess = many more accident deaths (right), slightly more lost crafts (too small to matter)
 law = ordered
-predict = losses up
+predict = accident_deaths up, losses up
+first_seed = 50001

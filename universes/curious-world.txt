@@ -2,5 +2,5 @@ name = Curious World
 change = people try new recipes five times as often
 guess = more discoveries, more accident deaths
 experiment = 0.05
-first_seed = 10001
 predict = discoveries up, accident_deaths up
+first_seed = 50001

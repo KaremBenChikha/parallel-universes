@@ -1,6 +1,8 @@
+# SECOND ROUND, 2026-12-24: the model now has books (setting `books`). Fresh seeds. New guess: about as before (53 of 77): between 45 and 61 rows get "right".
+# The text below is from the first round (git tag model-1).
 # Known result: more droughts, more people, because soil recovers. Guess: it fails with soil_gain = 0.005 (no "right" verdict), holds with soil_gain = 0.02, and holds in at least 25 of the 40 random worlds.
 predict = pop up
-first_seed = 20001
+first_seed = 60001
 pairs = 1000
 
 # One at a time: half and double

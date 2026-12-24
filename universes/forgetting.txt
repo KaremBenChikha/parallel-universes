@@ -1,5 +1,6 @@
 name = Forgetting World
 change = nothing can ever be written down
-guess = knowledge stops growing at a lower level
+guess = without books, crafts die with their last expert, so knowledge ends at least 5% lower
 writing = off
 predict = craft down
+first_seed = 50001

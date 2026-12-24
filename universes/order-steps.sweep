@@ -1,10 +1,12 @@
+# SECOND ROUND, 2026-12-24: the model now has books (setting `books`). Fresh seeds. New guess: the same five guesses as below hold again.
+# The text below is from the first round (git tag model-1).
 # How much does order matter? Laws where 0, 6, 12, 18, 24 or 30 of the 36 pairs give something else when flipped (30 is the most possible:
 # a material joined with itself cannot be flipped). Four random laws per step. In every law each row and each column holds all six
 # materials once, so blind luck and the harm of one wrong material are the same everywhere. Order World's own law (18) is the first row.
 # Guess: 1. mean accident deaths rise at every step. 2. every law from 6 up gets "right". 3. no law at 0 gets "right".
 # 4. Order World's own law lands between the means of steps 12 and 24. 5. without flips, no law at 30 gets "right".
 predict = accident_deaths up
-first_seed = 30001
+first_seed = 70001
 pairs = 2000
 
 # 0 of 36

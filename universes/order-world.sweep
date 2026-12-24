@@ -1,6 +1,8 @@
+# SECOND ROUND, 2026-12-24: the model now has books (setting `books`). Fresh seeds. New guess: at least 75 of the 77 rows get "right".
+# The text below is from the first round (git tag model-1).
 # Known result: when order matters, more people die in accidents. Guess: it holds in every one-at-a-time row, and in at least 36 of the 40 random worlds.
 predict = accident_deaths up
-first_seed = 20001
+first_seed = 60001
 pairs = 1000
 
 # One at a time: half and double
