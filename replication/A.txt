@@ -1,0 +1,13 @@
+abelian swap 0.03 seeds 1..2000
+pop                   155.619  +- 1.673
+valleys                 5.999  +- 0.001
+scripts                 4.556  +- 0.047
+peak                  303.216  +- 1.432
+craft                  22.525  +- 0.165
+discoveries            37.565  +- 0.332
+repairs                 0.000  +- 0.000
+losses                 49.367  +- 0.419
+accidents               9.964  +- 0.252
+accident_deaths        66.272  +- 2.035
+wars                   11.655  +- 0.172
+war_deaths             80.608  +- 1.337

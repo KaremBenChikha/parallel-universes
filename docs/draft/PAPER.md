@@ -89,7 +89,9 @@ Still to search:
 - Validation of agent-based models, pattern-oriented modelling: TO FIND
 - AI models as agents: known biases and repeatability: TO FIND
 
-## 3. Model (short form, the full ODD description is missing)
+## 3. Model (short form)
+
+The full description, in ODD form, is in [MODEL.md](MODEL.md). It was tested: a second program written from that page alone gives the same averages (MODEL.md, section 10).
 
 - **Scale.** 6 valleys, 20 founders each, 1000 years, one-year steps, leader decisions every 10 years.
 - **People.** Four traits (curious, careful, kind, bold), an age, and recipes for four crafts (food, healing, shelter, power), up to 10
@@ -97,7 +99,7 @@ Still to search:
 - **Recipes.** A level has two targets. A recipe is four materials (a, b, c, d) and works when a·b and c·d hit the two targets.
 - **Copying.** At age 12 a child copies each craft from the best of 4 adults (10 if the valley teaches). Per pair: 3% order flip, 0.4%
   chance that one material is redrawn at random. In a valley that writes, both are multiplied by 0.25, and writing costs 8% of the food.
-- **Accidents.** From power level 3 up, a power recipe that does not work, or a failed power experiment, can kill people.
+- **Accidents.** Someone who carries at least 3 power recipes, one of which does not work, or who fails an experiment at power level 3 or more, can kill people.
 - **Leaders.** Explore, teach, trade, raid, write, or settle. A score from traits, hunger and past losses, plus noise, decides.
 
 All rates are assumptions. None is measured.
@@ -272,7 +274,7 @@ lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws
 6. **Pairs drift apart.** Founders and targets are the same, but each valley draws numbers in sequence. After the first difference the draws
    no longer match (see Klein et al.). The interval stays valid, but we may gain little precision from pairing. Not measured.
 7. **The floor is relative to the control.** When the control is zero (`repairs`), any clear difference passes. Such measures need an absolute floor.
-8. **One implementation family.** The Rust engine was written from the Python one, so both can share a wrong rule. One small mismatch between
+8. **One implementation family.** The Rust engine was written from the Python one, so both can share a wrong rule. A third program, written from the description only, gives the same averages (MODEL.md, section 10), but by an AI of the same family. One small mismatch between
    engine versions (raids and war deaths in Order World, 1 to 2% lower) is not explained.
 9. **AI leaders.** The state sent to the AI is meant to hide the law, but accident messages say "wrong order or kind" and repair messages
    say which material goes first. That is a hint. An AI has also read human history.
@@ -296,7 +298,7 @@ lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws
 | 2 | Sensitivity analysis | Done for 18 numbers, one at a time and together (section 5.2). Still open: leader scores, death rates, craft bonuses | mostly done |
 | 3 | Multiple comparisons | One main measure per universe, a correction for the others | yes |
 | 4 | Related work | First check done (section 2.1). Read the works marked there, in full | yes |
-| 5 | Model description | Full ODD text | yes |
+| 5 | Model description | Done, and tested by a rebuild ([MODEL.md](MODEL.md)). Still open: a rebuild by an independent person | done |
 | 6 | Model validation | Compare with at least one known pattern (for example population size and skill loss), or say clearly that it is a toy model | yes |
 | 7 | New seeds | Accident result repeated on seeds 20001 to 21000 (section 5.2) | done |
 | 8 | Fix writing | Forgetting World shows it is too weak. Fix, test, then rerun everything | yes |
