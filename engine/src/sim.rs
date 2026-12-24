@@ -124,7 +124,7 @@ impl Ctx {
             let i = v.r.below(v.people.len());
             if v.people[i].age & DEAD == 0 { v.people[i].age |= DEAD; k += 1; }
         }
-        v.soil *= 0.85;
+        if self.s.soil.is_none() { v.soil *= 0.85; }
         v.count[ACC] += 1;
         v.count[ACCD] += n as u64;
         self.news(v, y, "accident", 2, |r| format!("{} joined power stones in the wrong order or kind. {n} died.", name(r)));
@@ -138,7 +138,7 @@ impl Ctx {
         let ratio = cap * (1.0 + v.bonus) / v.people.len() as f64;
         v.bonus = 0.0;
         v.hunger = (1.0 - ratio).max(0.0);
-        v.soil = (v.soil + if ratio > 1.1 { 0.01 } else { -0.004 }).clamp(0.2, 1.0);
+        if self.s.soil.is_none() { v.soil = (v.soil + if ratio > 1.1 { 0.01 } else { -0.004 }).clamp(0.2, 1.0); }
         let (heal, hunger, last) = (1.0 - 0.07 * l[1], v.hunger * 0.22, self.hazard.len() - 1);
         // A longer life spreads the same number of children over more years.
         let rate = 0.15 / self.s.lifespan * ratio.clamp(0.0, 1.15) * (1.0 + 0.04 * l[2]);
@@ -288,7 +288,7 @@ impl Universe {
             let mut r = Rng::new(seed, i as u64 + 1);
             let mut people = Vec::with_capacity(s.founders);
             for _ in 0..s.founders { let a = 5 + r.below(35) as u16; people.push(Person::new(&mut r, a)); }
-            Village { people, r, soil: 1.0, script: false, policy: Act::Explore, leader: None, levels: [0; 4], losses: 0.0, hunger: 0.0, bonus: 0.0,
+            Village { people, r, soil: s.soil.unwrap_or(1.0), script: false, policy: Act::Explore, leader: None, levels: [0; 4], losses: 0.0, hunger: 0.0, bonus: 0.0,
                       adults: 0, count: [0; 6], news: vec![], found: [(0, 0); 4], past: vec![] }
         }).collect();
         let every = (s.years / 200).max(1).max(if s.years >= 200 { 5 } else { 1 });
@@ -499,7 +499,7 @@ impl Universe {
             self.v[x].people.retain(|_| r.f() > f);
             dead += before - self.v[x].people.len();
         }
-        if p >= 7 { self.v[lose].soil *= 0.4; }
+        if p >= 7 && self.c.s.soil.is_none() { self.v[lose].soil *= 0.4; }
         if win == a { self.v[a].bonus = 0.3; }
         self.war[0] += 1;
         self.war[1] += dead as u64;
@@ -596,6 +596,24 @@ mod tests {
         assert!(u.v.iter().all(|v| !v.script && v.levels.iter().all(|x| *x as usize <= MAX)));
         assert_eq!(u.st.v[9], 0.0);
     }
+    #[test] fn constant_soil_never_moves_and_live_soil_does() {
+        // The histories must hold accidents, and raids by a valley strong enough (power 7) to burn soil: both change it too.
+        let soils = |soil| {
+            let (mut out, mut accidents, mut wars, mut power) = (vec![], 0.0, 0.0, 0);
+            for seed in 1..=12 {
+                let u = run(&Spec { soil, experiment: 0.15, years: 500, ..Spec::default() }, seed, 1, false);
+                accidents += u.st.v[7];
+                wars += u.st.v[9];
+                power = u.v.iter().map(|v| v.levels[POWER]).fold(power, u8::max);
+                out.extend(u.v.iter().map(|v| v.soil));
+            }
+            assert!(accidents > 0.0 && wars > 0.0 && power >= 7);
+            out
+        };
+        assert!(soils(Some(0.5)).iter().all(|x| *x == 0.5));
+        assert!(soils(None).iter().any(|x| *x != 1.0));
+        assert_eq!((Spec::parse("soil = live").unwrap().soil, Spec::parse("soil = 0.35").unwrap().soil), (None, Some(0.35)));
+    }
     #[test] fn longer_lifespan_means_older_people() {
         let old = |l| run(&Spec { lifespan: l, years: 400, ..Spec::default() }, 2, 1, false).v.iter().flat_map(|v| &v.people).map(|p| p.years()).max().unwrap();
         assert!(old(4.0) > 120 && old(1.0) < 120);
@@ -624,7 +642,7 @@ mod tests {
         assert!(u.v[0].people.iter().all(|q| q.lvl(0) == 0));
     }
     #[test] fn bad_files_are_refused() {
-        for bad in ["religion = off", "swap = 7", "law = 123", "war = maybe", "years", "founders = NaN", "predict = joy up", "predict = craft sideways"] { assert!(Spec::parse(bad).is_err(), "{bad}"); }
+        for bad in ["religion = off", "swap = 7", "law = 123", "war = maybe", "soil = 0", "soil = rich", "years", "founders = NaN", "predict = joy up", "predict = craft sideways"] { assert!(Spec::parse(bad).is_err(), "{bad}"); }
         assert!(Spec::parse("law = 000000111111222222333333444444555555 # odd but fair").is_ok());
         assert_eq!(Spec::parse("predict = craft down, wars same").unwrap().predict.len(), 2);
     }

@@ -28,6 +28,7 @@ with its own test, not a text file. Do not fake it with an existing number.
 | `experiment` | 0 to 0.15 | 0.01 | how often people try something new |
 | `lifespan` | 0.5 to 20 | 1 | 4 = lives about four times longer, same number of children |
 | `drought` | 0 to 1 | 0.025 | chance per year |
+| `soil` | `live`, or 0.2 to 1 | `live` | `live`: soil wears out and recovers. A number: it stays there |
 | `valleys`, `founders`, `land` | see `spec.rs` | 6, 20, 40 | size of the world |
 | `first_seed` | 1 or more | 1 | first of the paired histories. Use seeds nobody has looked at to confirm something you noticed |
 | `control` | a file name | control | what it is compared with |

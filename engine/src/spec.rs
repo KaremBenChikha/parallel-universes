@@ -27,6 +27,8 @@ pub struct Spec {
     pub experiment: f64,
     pub lifespan: f64,
     pub drought: f64,
+    /// None: soil wears out and recovers. Some(x): it stays at x whatever happens.
+    pub soil: Option<f64>,
     pub writing: bool,
     pub war: bool,
 }
@@ -69,7 +71,7 @@ impl Default for Spec {
             name: "unnamed".into(), change: String::new(), guess: String::new(), control: "control".into(), predict: vec![], first_seed: 1,
             neighbours: 5, law: abelian(), years: 1000,
             valleys: 6, founders: 20, land: 40.0, council: 10, swap: 0.03, substitute: 0.004, script_factor: 0.25,
-            script_cost: 0.08, experiment: 0.01, lifespan: 1.0, drought: 0.025, writing: true, war: true,
+            script_cost: 0.08, experiment: 0.01, lifespan: 1.0, drought: 0.025, soil: None, writing: true, war: true,
         }
     }
 }
@@ -134,6 +136,7 @@ impl Spec {
             "experiment" => self.experiment = num(k, v, 0.0, 0.15)?,
             "lifespan" => self.lifespan = num(k, v, 0.5, 20.0)?,
             "drought" => self.drought = num(k, v, 0.0, 1.0)?,
+            "soil" => self.soil = if v == "live" { None } else { Some(num(k, v, 0.2, 1.0)?) },
             "writing" => self.writing = flag(k, v)?,
             "war" => self.war = flag(k, v)?,
             _ => return Err(format!("unknown key '{k}': the engine does not simulate that")),
@@ -159,6 +162,7 @@ impl Spec {
              ("land", self.land.to_string()), ("neighbours", self.neighbours.to_string()), ("council", self.council.to_string()),
              ("swap", self.swap.to_string()), ("substitute", self.substitute.to_string()), ("writing", on(self.writing)),
              ("script_factor", self.script_factor.to_string()), ("script_cost", self.script_cost.to_string()),
-             ("experiment", self.experiment.to_string()), ("lifespan", self.lifespan.to_string()), ("drought", self.drought.to_string()), ("war", on(self.war))]
+             ("experiment", self.experiment.to_string()), ("lifespan", self.lifespan.to_string()), ("drought", self.drought.to_string()),
+             ("soil", self.soil.map_or("live".into(), |x| x.to_string())), ("war", on(self.war))]
     }
 }
