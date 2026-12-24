@@ -1,7 +1,7 @@
 //! A sweep file asks: does this result survive when the numbers we chose are different?
 //! One line per row, `key = value, key = value`: both worlds get them. `world key = value` changes only the size of the
 //! universe's own change. Rows are written out in full, so the file is the complete plan and can be saved before the run.
-use crate::spec::Spec;
+use crate::spec::{order_pairs, Spec};
 
 pub struct Row { pub label: String, pub control: Spec, pub world: Spec }
 pub struct Plan { pub metric: String, pub dir: String, pub first_seed: u64, pub pairs: usize, pub rows: Vec<Row> }
@@ -33,6 +33,7 @@ impl Plan {
                     if !only { r.control.set(k, v)?; }
                     r.world.set(k, v)?;
                 }
+                if r.world.law != world.law { r.label += &format!(" ({} of 36 pairs depend on order)", order_pairs(&r.world.law)); }
                 rows.push(r);
                 Ok(())
             };
@@ -53,6 +54,13 @@ mod tests {
         assert!(p.rows.iter().all(|r| r.control.drought == 0.025));
         assert_eq!(p.rows.iter().map(|r| (r.control.land, r.world.land, r.world.swap, r.world.drought)).collect::<Vec<_>>(),
             [(40.0, 40.0, 0.03, 0.1), (20.0, 20.0, 0.03, 0.1), (80.0, 80.0, 0.01, 0.1), (40.0, 40.0, 0.03, 0.2)]);
+    }
+    #[test] fn a_row_with_another_law_says_how_much_order_matters() {
+        let x = Spec::parse("law = ordered").unwrap();
+        let p = Plan::parse("predict = wars up\nworld law = 012345 123450 234501 345012 450123 501234\nswap = 0, world law = 103245 251304 430521 542130 314052 025413\nswap = 0", &Spec::default(), &x).unwrap();
+        assert_eq!([0, 18], [order_pairs(&Spec::default().law), order_pairs(&x.law)]);
+        assert!(p.rows[1].label.ends_with("(0 of 36 pairs depend on order)") && p.rows[2].label.ends_with("(30 of 36 pairs depend on order)") && p.rows[3].label == "swap = 0");
+        assert!(p.rows[1..3].iter().all(|r| r.control.law == Spec::default().law));
     }
     #[test] fn plans_that_would_mislead_are_refused() {
         for bad in ["land = 20", "predict = pop up, craft up", "predict = pop up\ndrought = 0.05", "predict = pop up\nworld land = 20", "predict = pop up\nname = x",

@@ -65,6 +65,9 @@ pub fn ordered() -> Table {
     t
 }
 
+/// How many of the 36 pairs give something else when their order is flipped: 0 = order never matters, 30 = the most possible.
+pub fn order_pairs(t: &Table) -> usize { (0..36).filter(|i| t[i / 6][i % 6] != t[i % 6][i / 6]).count() }
+
 pub fn is_group(t: &Table) -> bool {
     let m = |a: usize, b: usize| t[a][b] as usize;
     let Some(e) = (0..6).find(|&e| (0..6).all(|x| m(e, x) == x && m(x, e) == x)) else { return false };
