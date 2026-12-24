@@ -1,0 +1,22 @@
+# Why does writing not help? In this model it only makes copying more exact (errors x 0.25) and costs 8% of the food. It stores nothing:
+# when the last expert dies, the craft is gone. Exploratory: the first result (craft slightly HIGHER without writing) was known before.
+# Suspects: A. the food cost hides the benefit. B. copying errors are so rare that preventing them is worth little.
+# Guess (craft): free writing helps, but by less than 5% ("too small to matter"), even without any copying errors; with errors 10 times
+# as common and free writing, the loss without writing is at least 5% ("right").
+predict = craft down
+first_seed = 40001
+pairs = 2000
+
+# A. writing is free
+script_cost = 0
+# A and the best writing possible: free, and no copying errors at all
+script_cost = 0, script_factor = 0
+# B. errors 5 and 10 times as common, writing free
+script_cost = 0, substitute = 0.02
+script_cost = 0, substitute = 0.04
+# the same with today's cost
+substitute = 0.02
+substitute = 0.04
+# errors that also flip the order, in a world where order matters
+law = ordered
+law = ordered, script_cost = 0
