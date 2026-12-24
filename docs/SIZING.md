@@ -16,7 +16,9 @@ The same seed gives a byte-identical file on the Mac and on Citadel.
 A person is 64 bytes (200 in v1); with room for births and towns, plan 90.
 
 **Heat is the first limit, not memory.** At full load 6 cores reached 88 C and 4 cores reached 90 C in about two minutes. So `pu world`
-pauses at 82 C, resumes at 72 C, and stops at 90 C.
+pauses at 82 C and goes on at 77 C. Since 2026-12-24 every `pu run` does the same: four in a row had reached 93 C.
+The CPU can jump from 80 to 90 C in a second, so short peaks above 82 still happen. If other work keeps Citadel
+warm, a run takes turns with it and needs minutes, not seconds. `PU_CPUS=2` makes less heat.
 
 | Target | Memory | On Citadel |
 |---|---|---|

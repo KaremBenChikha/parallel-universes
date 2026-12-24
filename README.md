@@ -56,6 +56,13 @@ have 6 materials and equal blind luck, so only order differs.
 | Order World, no swap mistakes (check) | the accident gap disappears | right | only repairs, 0 to 3.3 |
 | Forgetting World | knowledge stops lower | wrong | accident deaths 65.5 to 96.1, people +7% |
 | Long Lives | fewer crafts forgotten | real but too small (-2%) | knowledge +34%, raids -32%, accident deaths 65.5 to 178.7 |
+| Dry World (droughts 4 times as often) * | fewer people, more raids | people wrong, raids right | people +9%, raids +18%, soil lasts longer |
+| Dry World, no raids (check) * | still fewer people | wrong | people +8% |
+| Curious World (5 times as many experiments) * | more discoveries, more accident deaths | right, right | discoveries 37.7 to 156.2, accident deaths 64.9 to 402.7, people +31% |
+| Curious World, no wrong materials (check) * | still more accident deaths | right | accident deaths 39.5 to 284.3 |
+
+\* Real predictions: the guess was pushed (commit e5f7cb7) before the run, on seeds 10001 to 15000 that nobody had looked at.
+The others got their checkable guess after earlier results had been seen.
 
 ## Limits of the method
 

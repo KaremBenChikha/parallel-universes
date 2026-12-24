@@ -25,3 +25,15 @@ The same goes for every historical "what if": it can suggest stories, not prove 
   too weak here. Fix the model before saying anything about writing.
 - **Long Lives.** Guess: fewer crafts forgotten. Barely (49.5 vs 48.5). What moved: craft level 22.6 vs 30.4, people 157
   vs 268, wars 11.6 vs 8.0, accident deaths 65 vs 177.
+
+## Dry World and Curious World (5000 pairs, seeds 10001 to 15000, 2026-12-24)
+
+First guesses saved before the run (commit e5f7cb7).
+
+- **Dry World.** Guess: fewer people, more raids. Raids went up (11.6 to 13.7). People went **up** too (156.6 to 171.2), so that
+  guess was wrong. Without raids the same happens (146.1 to 157.1), so raids are not the reason.
+  Likely reason, not tested: dry years cut the population for a while and the soil recovers. At year 320 soil is 0.57 with
+  droughts and 0.36 without. Test it with a new switch that keeps soil constant in both worlds.
+- **Curious World.** Both guesses right: discoveries 37.7 to 156.2, accident deaths 64.9 to 402.7. The check with no wrong
+  materials still shows it (39.5 to 284.3), so failed experiments kill by themselves. Craft knowledge reaches the maximum of 40,
+  so the model cannot show how far it would really go.

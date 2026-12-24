@@ -11,13 +11,14 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const HELP: &str = "pu new NAME                  start a universe file (then edit it, or ask Claude to)
 pu check NAME                is it valid, does it have a guess?
 pu run NAME [PAIRS]          compare it with its control, judge the guess, update the dashboard
 pu all [PAIRS]               the same for every universe
-pu world NAME [key=value]    one big world. PU_GB=12 memory cap, PU_CPUS=4, pauses at PU_PAUSE_C=82, stops at PU_MAX_C=90
+pu world NAME [key=value]    one big world. PU_GB=12 memory cap
+                             every run: PU_CPUS=4, pauses at PU_PAUSE_C=82 until 5 C cooler
 pu ask NAME SEED             what the six leaders see now
 pu answer NAME SEED LINE     their decisions: year TAB Aru=teach: reason TAB Benn=...
 pu lead NAME SEED [--model haiku] [--max-calls 100]   Claude plays the leaders (needs `claude auth login`)
@@ -48,23 +49,36 @@ fn temp(sensors: &Path) -> u32 {
         .find(|h| fs::read_to_string(h.join("name")).is_ok_and(|n| n.trim() == "k10temp"))
         .and_then(|h| fs::read_to_string(h.join("temp1_input")).ok()?.trim().parse::<u32>().ok()).unwrap_or(0) / 1000
 }
+/// Removes runs left paused by a command that was killed: ours are named pu-PID, and that process is gone.
+fn orphans() {
+    let out = Command::new("podman").args(["ps", "-a", "--format", "{{.Names}}"]).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    for n in out.lines().filter(|n| orphan(n, |pid| Path::new("/proc").join(pid).exists())) { quiet(&["rm", "-f", n]); }
+}
+fn orphan(name: &str, alive: impl Fn(&str) -> bool) -> bool {
+    name.strip_prefix("pu-").is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) && !alive(p))
+}
 #[derive(Debug, PartialEq)]
-enum Heat { Fine, Pause, Resume, Stop }
-/// Heat is the real limit of a small machine: pause, go on 10 degrees lower, stop if it still climbs.
-fn heat(c: u32, paused: bool, pause: u32, max: u32) -> Heat {
-    if c >= max { Heat::Stop } else if !paused && c >= pause { Heat::Pause } else if paused && c + 10 <= pause { Heat::Resume } else { Heat::Fine }
+enum Heat { Fine, Pause, Resume }
+/// Heat is the real limit of a small machine: pause, go on 5 degrees lower, or after 15 s below the limit
+/// when other work keeps the machine warm. A paused run makes no heat, so it is never killed. `paused`: for how many seconds.
+fn heat(c: u32, paused: Option<u64>, pause: u32) -> Heat {
+    match paused {
+        None if c >= pause => Heat::Pause,
+        Some(s) if c + 5 <= pause || (s >= 15 && c < pause) => Heat::Resume,
+        _ => Heat::Fine,
+    }
 }
 
 impl Pu {
-    /// The engine, locked down: no network, read-only, no capabilities. `tied`: it ends when this command does.
-    fn engine(&self, name: &str, cpus: usize, mem: &str, tied: bool, args: &[&str]) -> Res<String> {
+    /// The engine, locked down: no network, read-only, no capabilities. It ends when this command does.
+    fn engine(&self, name: &str, cpus: usize, mem: &str, args: &[&str]) -> Res<String> {
         let mount = |d: &str| format!("{}:/{d}:ro", self.root.join(d).display());
         let mut c = Command::new("nice");
         c.args(["-n", "19", "podman", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "64"])
             .args(["--name", name, "--cpus", &cpus.to_string(), "--memory", mem, "--memory-swap", mem, "-v", &mount("universes"), "-v", &mount("minds")]);
-        if tied { c.args(["-i", "-e", "PU_TIED=1"]); }
+        c.args(["-i", "-e", "PU_TIED=1"]);
         c.arg(env("PU_IMAGE", "pu-engine:dev".to_string())?).args(args)
-            .stdin(if tied { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped());
+            .stdin(Stdio::piped()).stdout(Stdio::piped());
         let mut child = c.spawn().map_err(|e| format!("podman: {e}"))?;
         let held = child.stdin.take();
         let out = child.wait_with_output().map_err(|e| e.to_string())?;
@@ -73,7 +87,36 @@ impl Pu {
         String::from_utf8(out.stdout).map_err(|e| e.to_string())
     }
     fn small(&self, args: &[&str]) -> Res<String> {
-        self.engine(&format!("pu-{}", std::process::id()), env("PU_CPUS", 4)?, &env("PU_MEM", "2g".to_string())?, false, args)
+        let name = format!("pu-{}", std::process::id());
+        let (cpus, mem) = (env("PU_CPUS", 4)?, env("PU_MEM", "2g".to_string())?);
+        self.cooled(&name, || self.engine(&name, cpus, &mem, args))
+    }
+    /// Runs the engine and watches the CPU meanwhile: pauses that container, goes on, or stops it.
+    fn cooled(&self, name: &str, work: impl FnOnce() -> Res<String>) -> Res<String> {
+        let (pause, max) = (env("PU_PAUSE_C", 82)?, env("PU_MAX_C", 90)?);
+        let sensors = PathBuf::from(env("PU_SENSORS", "/sys/class/hwmon".to_string())?);
+        if temp(&sensors) == 0 { eprintln!("warning: no CPU temperature sensor found, heat is not watched") }
+        orphans();
+        let done = AtomicBool::new(false);
+        std::thread::scope(|s| {
+            s.spawn(|| {
+                let mut paused: Option<Instant> = None;
+                while !done.load(Ordering::Relaxed) {
+                    let c = temp(&sensors);
+                    match heat(c, paused.map(|t| t.elapsed().as_secs()), pause) {
+                        Heat::Pause => if quiet(&["pause", name]) { paused = Some(Instant::now()); eprintln!("cooling at {c} C") }
+                            // Pausing failed: the run is not up yet, just ended, or cannot be controlled. Too hot, so end it.
+                            else if c >= max && quiet(&["kill", name]) { eprintln!("stopped: CPU at {c} C and pausing failed") },
+                        Heat::Resume => if quiet(&["unpause", name]) { paused = None },
+                        Heat::Fine => {}
+                    }
+                    for _ in 0..10 { if !done.load(Ordering::Relaxed) { std::thread::sleep(Duration::from_millis(100)) } }
+                }
+            });
+            let out = work();
+            done.store(true, Ordering::Relaxed);
+            out
+        })
     }
     /// When the guess was saved in git: "commit time", or None when the universe or its control was changed since.
     fn guess_saved(&self, name: &str) -> Option<(String, String)> {
@@ -115,35 +158,14 @@ impl Pu {
         if lock.try_lock().is_err() { return Err("a world is already running".into()) }
         // We hold the lock, so a container with this name was left by a command that died.
         quiet(&["rm", "-f", "-i", "pu-world"]);
-        let (gb, cpus, pause, max) = (env("PU_GB", 12u64)?, env("PU_CPUS", 4usize)?, env("PU_PAUSE_C", 82)?, env("PU_MAX_C", 90)?);
-        let sensors = PathBuf::from(env("PU_SENSORS", "/sys/class/hwmon".to_string())?);
+        let (gb, cpus) = (env("PU_GB", 12u64)?, env("PU_CPUS", 4usize)?);
         let free = fs::read_to_string("/proc/meminfo").ok()
             .and_then(|m| m.lines().find(|l| l.starts_with("MemAvailable"))?.split_whitespace().nth(1)?.parse::<u64>().ok()).unwrap_or(0) / 1048576;
         if gb + 4 > free { return Err(format!("asked for {gb} GB, {free} GB available, 4 GB must stay free for the server")) }
-        if temp(&sensors) == 0 { eprintln!("warning: no CPU temperature sensor found, heat is not watched") }
         let threads = cpus.to_string();
         let mut args = vec!["world", "/universes", name, &threads];
         args.extend(over);
-        let done = AtomicBool::new(false);
-        let out = std::thread::scope(|s| {
-            s.spawn(|| {
-                let mut paused = false;
-                while !done.load(Ordering::Relaxed) {
-                    let c = temp(&sensors);
-                    match heat(c, paused, pause, max) {
-                        Heat::Stop => { eprintln!("stopped: CPU at {c} C"); quiet(&["kill", "pu-world"]); }
-                        Heat::Pause => if quiet(&["pause", "pu-world"]) { paused = true; eprintln!("cooling at {c} C") },
-                        Heat::Resume => if quiet(&["unpause", "pu-world"]) { paused = false },
-                        Heat::Fine => {}
-                    }
-                    for _ in 0..20 { if !done.load(Ordering::Relaxed) { std::thread::sleep(Duration::from_millis(100)) } }
-                }
-            });
-            let out = self.engine("pu-world", cpus, &format!("{gb}g"), true, &args);
-            done.store(true, Ordering::Relaxed);
-            out
-        });
-        self.save(&out?, name)
+        self.save(&self.cooled("pu-world", || self.engine("pu-world", cpus, &format!("{gb}g"), &args))?, name)
     }
     fn mind(&self, name: &str, seed: &str) -> Res<String> { Ok(format!("minds/{}.{}.tsv", named(name)?, number(seed)?)) }
     pub fn ask(&self, name: &str, seed: &str) -> Res<String> {
@@ -225,10 +247,16 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn heat_pauses_resumes_and_stops() {
-        for (c, paused, want) in [(81, false, Heat::Fine), (82, false, Heat::Pause), (82, true, Heat::Fine), (73, true, Heat::Fine), (72, true, Heat::Resume), (90, false, Heat::Stop), (95, true, Heat::Stop), (0, false, Heat::Fine)] {
-            assert_eq!(heat(c, paused, 82, 90), want, "{c} {paused}");
+    #[test] fn heat_pauses_and_resumes() {
+        for (c, paused, want) in [(81, None, Heat::Fine), (82, None, Heat::Pause), (95, None, Heat::Pause), (95, Some(99), Heat::Fine), (82, Some(99), Heat::Fine),
+            (81, Some(14), Heat::Fine), (81, Some(15), Heat::Resume), (77, Some(0), Heat::Resume), (0, None, Heat::Fine)] {
+            assert_eq!(heat(c, paused, 82), want, "{c} {paused:?}");
         }
+    }
+    #[test] fn only_our_own_dead_runs_are_removed() {
+        let alive = |p: &str| p == "7";
+        assert!(orphan("pu-12", alive));
+        for n in ["pu-7", "pu-web", "pu-world", "pu-", "core-caddy", "xpu-12"] { assert!(!orphan(n, alive), "{n}"); }
     }
     #[test] fn sensor_is_found_by_name() {
         let d = std::env::temp_dir().join(format!("pu-temp-{}", std::process::id()));

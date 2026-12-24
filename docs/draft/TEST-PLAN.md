@@ -1,6 +1,7 @@
 # Test plan: how to test a what-if and report it
 
-Status: **the five plans below are plans. None of them has been run.** The guesses were written on 2026-12-24, before any run.
+Status: **plans 2 and 3 were run on 2026-12-24** with their checks, guesses pushed first (commit e5f7cb7), seeds 10001 to 15000.
+Results: `docs/UNIVERSES.md`. **Plans 1, 4 and 5 have not been run.**
 
 ## Rules for every what-if
 
@@ -11,8 +12,7 @@ Status: **the five plans below are plans. None of them has been run.** The guess
 5. **Report every run**, also *wrong*, *unclear* and *too small to matter*.
 6. **5000 pairs** as a standard. If the verdict is *unclear*, run more pairs and say so.
 
-A noticed effect should be confirmed on new seeds. The engine always uses seeds 1 to N, so today it cannot do that.
-A "first seed" setting is needed (small engine work).
+A noticed effect should be confirmed on new seeds: set `first_seed` in the universe file.
 
 ## Template
 
@@ -91,7 +91,7 @@ predict = pop up, craft same
 - **Wrong if:** the interval of `pop` stays below +7.81, or `craft` moves clearly and its interval leaves ±1.13.
 - **Model risk:** people are limited by food. The places of the dead may fill up again fast, and then `pop` barely moves.
 
-## 2. Droughts 4 times as often (not run yet)
+## 2. Droughts 4 times as often (run: `pop down` wrong, `wars up` right, check wrong)
 
 - **Change:** `drought = 0.1`: one dry year in ten on average, not one in forty. Control: `control`.
 - **Guess:** fewer people, more raids.
@@ -114,7 +114,7 @@ predict = pop down, wars up
 - **Model risk:** leaders decide only every 10 years and look at the hunger of that year. A drought between two decisions does not
   push them directly, so `wars` may move less than expected.
 
-## 3. People experiment 5 times as much (not run yet)
+## 3. People experiment 5 times as much (run: both right, check right)
 
 - **Change:** `experiment = 0.05`. Control: `control`.
 - **Guess:** more discoveries, more accident deaths.
@@ -206,7 +206,7 @@ No measure counts the speed of spreading. `craft` is a stand-in. The key `lies` 
 
 ## Order of work
 
-1. Add a "first seed" setting, so noticed effects can be confirmed.
-2. Run 2 and 3 with their checks: no new rule needed.
+1. Done: `first_seed` setting.
+2. Done: 2 and 3 with their checks.
 3. Run 1 with the weak check. Add `raid_harm` if the result is interesting.
 4. Decide if 4 or 5 is worth the engine work. 5 is the smaller one.

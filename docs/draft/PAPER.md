@@ -2,6 +2,10 @@
 
 Working title: **Change one law: paired simulated worlds with a guess written first**
 
+**Update 2026-12-24, after this draft:** the engine now has a `first_seed` setting and results record the commit of the guess (items 1
+and 7 of section 8 are possible now). Four universes were run that way: see Dry World and Curious World in `docs/UNIVERSES.md`.
+The text below does not include them yet.
+
 Status: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
 number and table must be written by a script from `results/*.json`. The tables below were copied from those files on 2026-12-24.
 
