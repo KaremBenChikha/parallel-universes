@@ -1,0 +1,8 @@
+name = Curious World, no wrong materials
+change = check: wrong materials in copies switched off
+guess = there are still more accident deaths: the experiments themselves kill
+substitute = 0
+experiment = 0.05
+first_seed = 10001
+control = control-true-copies
+predict = accident_deaths up

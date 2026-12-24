@@ -1,0 +1,8 @@
+name = Dry World, no raids
+change = check: raids switched off
+guess = there are still fewer people: hunger alone is enough
+war = off
+drought = 0.1
+first_seed = 10001
+control = control-no-war
+predict = pop down

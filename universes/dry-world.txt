@@ -1,0 +1,6 @@
+name = Dry World
+change = droughts come four times as often
+guess = fewer people, more raids
+drought = 0.1
+first_seed = 10001
+predict = pop down, wars up

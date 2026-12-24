@@ -1,0 +1,5 @@
+name = Our kind of world, no raids
+change = check: raids switched off
+guess = none
+war = off
+control = control-no-war

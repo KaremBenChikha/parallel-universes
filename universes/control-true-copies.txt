@@ -1,0 +1,5 @@
+name = Our kind of world, no wrong materials
+change = check: wrong materials in copies switched off
+guess = none
+substitute = 0
+control = control-true-copies
