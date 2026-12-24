@@ -78,7 +78,10 @@ pub struct Event { pub y: u32, pub k: &'static str, pub v: u32, pub t: String, p
 pub struct Village {
     pub people: Vec<Person>, r: Rng, pub soil: f64, pub script: bool, pub policy: Act, leader: Option<(String, u16)>, pub levels: [u8; 4],
     losses: f64, hunger: f64, bonus: f64, adults: u32, count: [u64; 6], news: Vec<Event>, found: [(u8, u8); 4], past: Vec<String>,
+    /// The written recipes: what they hold and how far they work. Empty when the valley does not write.
+    book: Person,
 }
+const NO_BOOK: Person = Person { know: [[0; 14]; 4], lv: [0; 4], age: 0, tr: 0 };
 const DISC: usize = 0; const LOSS: usize = 1; const REP: usize = 2; const ACC: usize = 3; const ACCD: usize = 4;
 
 pub const KEYS: [&str; 12] = ["pop", "peak", "valleys", "craft", "discoveries", "losses", "repairs", "accidents", "accident_deaths", "wars", "war_deaths", "scripts"];
@@ -172,7 +175,7 @@ impl Ctx {
                 for d in 0..4 {
                     let mut best = pool[0] as usize;
                     for &c in &pool[1..n] { if v.people[c as usize].lvl(d) > v.people[best].lvl(d) { best = c as usize; } }
-                    let src = v.people[best];
+                    let src = if v.book.lvl(d) > v.people[best].lvl(d) { v.book } else { v.people[best] };
                     self.copy(&mut v.r, &src, &mut q, d, v.script);
                 }
                 v.people[i as usize] = q;
@@ -192,6 +195,20 @@ impl Ctx {
         for _ in 0..kids { let p = Person::new(&mut v.r, 0); v.people.push(p); }
         if v.people.capacity() > 2 * n + 64 { v.people.shrink_to(n + n / 16); }
         self.take_stock(v, y);
+        self.write_down(v);
+    }
+
+    /// Once a year, for each craft where somebody knows more than the book: copy the best adult, with the usual errors of a valley that writes.
+    /// The new text replaces the old one only if it is better.
+    fn write_down(&self, v: &mut Village) {
+        if !(self.s.books && v.script) { return }
+        for d in 0..4 {
+            if v.levels[d] as usize <= v.book.lvl(d) { continue }
+            let Some(best) = v.people.iter().copied().find(|q| q.adult() && q.lvl(d) == v.levels[d] as usize) else { continue };
+            let mut new = v.book;
+            self.copy(&mut v.r, &best, &mut new, d, true);
+            if new.lvl(d) > v.book.lvl(d) { v.book = new; }
+        }
     }
 
     fn mend(&self, v: &mut Village, y: u32, i: usize, d: usize) {
@@ -252,6 +269,7 @@ impl Ctx {
         if !led { v.leader = None }
         if v.people.is_empty() {
             v.script = false;
+            v.book = NO_BOOK;
             v.losses = 0.0;
             self.news(v, y, "collapse", 3, |_| "The valley is empty.".into());
         }
@@ -289,7 +307,7 @@ impl Universe {
             let mut people = Vec::with_capacity(s.founders);
             for _ in 0..s.founders { let a = 5 + r.below(35) as u16; people.push(Person::new(&mut r, a)); }
             Village { people, r, soil: s.soil.unwrap_or(1.0), script: false, policy: Act::Explore, leader: None, levels: [0; 4], losses: 0.0, hunger: 0.0, bonus: 0.0,
-                      adults: 0, count: [0; 6], news: vec![], found: [(0, 0); 4], past: vec![] }
+                      adults: 0, count: [0; 6], news: vec![], found: [(0, 0); 4], past: vec![], book: NO_BOOK }
         }).collect();
         let every = (s.years / 200).max(1).max(if s.years >= 200 { 5 } else { 1 });
         let mut u = Universe { c, r, v, year: 0, best: [0; 4], st: Stats::default(), war: [0; 2], events: vec![], frames: vec![], answers: None, councils: 0, threads, every };
@@ -648,6 +666,37 @@ mod tests {
         u.v[3].levels[0] = 5; // recorded, but nobody knows it any more
         u.act(0, Act::Trade, String::new());
         assert!(u.v[0].people.iter().all(|q| q.lvl(0) == 0));
+    }
+    #[test] fn a_craft_comes_back_from_the_book() {
+        // Exact copies. The only expert writes a book and dies; then a child turns 12 among adults who know nothing.
+        let level = |books, script| {
+            let mut u = Universe::new(&Spec { books, swap: 0.0, substitute: 0.0, experiment: 0.0, ..Spec::default() }, 5, 1, false);
+            let (c, v) = (&u.c, &mut u.v[0]);
+            let mut r = Rng::new(1, 1);
+            v.people = (0..20).map(|_| Person::new(&mut r, 20)).collect();
+            for i in 0..3 {
+                let g = c.targets[0][i];
+                let half = |g: u8| (0..36u8).map(|x| (x / 6, x % 6)).find(|x| c.t[x.0 as usize][x.1 as usize] == g).unwrap();
+                let (a, b) = (half(g[0]), half(g[1]));
+                v.people[0].put(0, i, [a.0, a.1, b.0, b.1]);
+            }
+            v.people[0].set(0, 3, 3);
+            v.script = script;
+            c.take_stock(v, 1);
+            c.write_down(v);
+            assert_eq!(v.book.lvl(0), if books && script { 3 } else { 0 });
+            v.people.remove(0);
+            for _ in 0..60 { v.people.push(Person::new(&mut r, 11)); }
+            c.take_stock(v, 2);
+            assert_eq!(v.levels[0], 0);
+            c.live(v, 3, 1.0);
+            let child = v.people.iter().filter(|q| q.years() == 12).map(|q| q.lvl(0)).max().unwrap();
+            v.people.clear();
+            c.take_stock(v, 4);
+            assert_eq!(v.book.lvl(0), 0, "an empty valley keeps no book");
+            child
+        };
+        assert_eq!((level(true, true), level(true, false), level(false, true)), (3, 0, 0));
     }
     #[test] fn bad_files_are_refused() {
         for bad in ["religion = off", "swap = 7", "law = 123", "war = maybe", "soil = 0", "soil = rich", "years", "founders = NaN", "predict = joy up", "predict = craft sideways"] { assert!(Spec::parse(bad).is_err(), "{bad}"); }

@@ -1,7 +1,0 @@
-# Same world as forgetting.txt. Used by forgetting-people.sweep, which looks at the number of people.
-name = Forgetting World, people
-change = nothing can ever be written down
-guess = without scribes to feed there are more people
-writing = off
-first_seed = 40001
-predict = pop up
