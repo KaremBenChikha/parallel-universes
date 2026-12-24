@@ -119,3 +119,35 @@ once, so blind luck and the harm of one wrong material are equal. Plan and five 
 
 All five guesses were right: the mean rises at every step; all 20 laws from 6 up get "right"; no law at 0 does; Order World's own law (18 of 36, 139.8)
 lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws of one step never overlap with those of the next.
+
+## Why writing does not help (Forgetting World)
+
+2000 pairs per row, seeds 40001 to 42000, plan and guesses committed first (c96caae). Exploratory: the first result was known. The first try of the people
+test was stopped by the heat guard before it saved anything, and was run again unchanged. Source: `results/sweeps/forgetting.json` and `forgetting-people.json`.
+
+| Both worlds | Craft with writing | without | People with writing | without |
+|---|---|---|---|---|
+| as today | 22.6 | 23.1 (+2.0% ± 0.9) | 156.6 | 169.3 (+8.1% ± 1.5) |
+| script_cost = 0 | 23.1 | 23.1 (+0.1% ± 1.0) | 167.0 | 169.3 (+1.4% ± 1.5) |
+| script_cost = 0, script_factor = 0 | 23.2 | 23.1 (-0.6% ± 0.9) | 166.0 | 169.3 (+2.0% ± 1.4) |
+| script_cost = 0, substitute = 0.02 | 21.9 | 21.4 (-2.2% ± 1.0) | 165.6 | 166.5 (+0.5% ± 1.4) |
+| script_cost = 0, substitute = 0.04 | 20.8 | 19.5 (-6.2% ± 0.9) | 163.4 | 160.5 (-1.8% ± 1.4) |
+| substitute = 0.02 | 21.8 | 21.4 (-1.7% ± 1.0) | 156.7 | 166.5 (+6.3% ± 1.5) |
+| substitute = 0.04 | 20.6 | 19.5 (-5.4% ± 0.9) | 154.1 | 160.5 (+4.2% ± 1.5) |
+| law = ordered (18 of 36 pairs depend on order) | 21.7 | 21.3 (-1.8% ± 1.0) | 156.0 | 166.8 (+6.9% ± 1.5) |
+| law = ordered, script_cost = 0 (18 of 36 pairs depend on order) | 21.9 | 21.3 (-2.7% ± 0.9) | 164.5 | 166.8 (+1.4% ± 1.4) |
+
+**Cause.** Writing in this model stores nothing. It only makes copies more exact.
+
+- **The harm is the price of food:** scribes cost 8% of each harvest. When writing is free, the difference in people is 2% or less.
+- **The benefit is close to nothing:** even free and perfect writing does not raise craft measurably. Copying errors are rare, and most lost crafts are not lost by copying. In the runs of
+  Curious World (seeds 10001 to 15000), a world without wrong materials loses as many crafts as the normal one (49.4 against 49.4): the last person who knew it dies.
+- Writing matters only when errors are 10 times as common (`substitute = 0.04`).
+- It does cut accident deaths (65.5 with, 96.1 without), so it is not useless, only too narrow.
+
+**Guesses.** People: right (more without writing today, within 5% when free). Craft: right for the rows with 10 times the errors; too hopeful for free writing, which I expected to help
+a little and which did not help measurably.
+
+**Proposed fix, not done:** a valley that writes keeps a *book* per craft, a copy of the best recipes any of its adults has had. A 12-year-old learns from the book if it is better than
+the adults met. So a craft can come back after its last expert dies. Making the book has the same copying errors as today, the cost stays, and the book is gone when the valley empties.
+All results with writing on must then be repeated on fresh seeds, and MODEL.md and its rebuild updated.
