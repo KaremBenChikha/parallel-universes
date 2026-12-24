@@ -48,8 +48,8 @@ weekdays, so 20:00-23:00 and 01:00-05:00 in Montreal in winter. Source: https://
 100 million people is about $35,000 per simulated year, 1 billion about $350,000. Rules for the crowd, AI for a few leaders.
 
 **On the subscription, now.** Scripts cannot use the desktop app's sign-in, subagents can. Pilot on 2026-12-23: a Haiku subagent played
-six leaders for 100 years, 10 rounds, 50 seconds, 86,000 tokens in total. `tools/lead.py` does the same without a subagent
-after `claude auth login` in a terminal (written and its parser tested, the live call not yet: no sign-in on this machine).
+six leaders for 100 years, 10 rounds, 50 seconds, 86,000 tokens in total. `./pu lead` does the same without a subagent
+after `claude auth login` in a terminal (tested with a stand-in for Claude, the live call not yet: no sign-in on this machine).
 **Later, API:** same script, same files.
 
 ## Podman + Rust setup

@@ -1,8 +1,7 @@
-__pycache__/
-runs/
+/pu
 results/*.log
+results/*.tmp
 results/.world.lock
 site/data/
-viewer/data.js
 engine/target/
 engine/build/

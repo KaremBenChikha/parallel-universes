@@ -110,6 +110,8 @@ fn go(a: &[String]) -> Result<(), String> {
             for (k, name) in KEYS.iter().enumerate() { let (m, ci) = mean_ci(&r.iter().map(|s| s.v[k]).collect::<Vec<_>>()); println!("{name} {m} {ci}"); }
         }
         ["world", dir, name, threads, ..] => {
+            // The command that started us holds our standard input: when it dies, stop instead of heating the machine unwatched.
+            if std::env::var_os("PU_TIED").is_some() { std::thread::spawn(|| { let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink()); eprintln!("stopped: pu is gone"); std::process::exit(130) }); }
             let mut s = load(&file(dir, name)?)?;
             for kv in &a[4..] { let (k, v) = kv.split_once('=').ok_or(HELP)?; s.set(k, v)?; }
             let threads = int(threads)?;

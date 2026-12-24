@@ -14,7 +14,7 @@ idea -> pu new NAME -> pu check NAME -> pu run NAME -> dashboard -> next idea
 |---|---|---|
 | Write a universe (you, or a Claude session: "make a universe where...") | `./pu new NAME`, then [docs/WRITER.md](docs/WRITER.md) | minutes |
 | Compare with its control, judge the guess, publish | `./pu run NAME` | about 20 s for 10,000 histories |
-| Let an AI play the six leaders | `./pu ask` / `./pu answer`, or `python3 tools/lead.py NAME SEED` | about 5 s per decade of history |
+| Let an AI play the six leaders | `./pu ask` / `./pu answer`, or `./pu lead NAME SEED` (needs `claude auth login`) | about 5 s per decade of history |
 | One big world, one at a time | `./pu world planet valleys=183000` | see [docs/SIZING.md](docs/SIZING.md) |
 
 Dashboard: https://universes.citadel.internal (internal app: Citadel's Caddy forwards to 127.0.0.1:8095, no port of its own is open).
@@ -28,14 +28,16 @@ whatever moved.
 | Folder | What |
 |---|---|
 | `universes/` | one text file per universe |
-| `engine/` | the simulator, Rust, no dependencies, rootless Podman without network. `./pu build` runs its tests |
-| `tools/` | dashboard data, Claude leaders |
+| `engine/` | all the code, Rust, no dependencies: the simulator (rootless Podman, no network) and the `pu` command. `./pu build` runs the tests |
+| `tools/prompt.md` | the role given to Claude when it plays the leaders |
 | `site/`, `service/` | dashboard, served by finance-rs in Podman (32 MB, no network, systemd user socket) |
 | `minds/` | every decision an AI leader made; the history replays from it for free |
 | `results/` | one JSON per run |
-| `universe/`, `run.py`, `parity.py`, `viewer/` | the first Python version, kept as the reference for the rules |
 
-Remove the dashboard service: `service/install.sh remove`.
+First time on a machine: `engine/build.sh` (needs Docker, Podman and the pinned Rust image), then `./pu service install`.
+Remove the dashboard service: `./pu service remove`.
+
+The first version was Python. It lives on the branch `python-legacy`; the Rust results were checked against it.
 
 ## The world
 
