@@ -29,6 +29,15 @@ with its own test, not a text file. Do not fake it with an existing number.
 | `lifespan` | 0.5 to 20 | 1 | 4 = lives about four times longer, same number of children |
 | `drought` | 0 to 1 | 0.025 | chance per year |
 | `soil` | `live`, or 0.2 to 1 | `live` | `live`: soil wears out and recovers. A number: it stays there |
+| `accident_chance` | 0 to 10 | 1 | times the normal chance that failing power work ends in an accident |
+| `accident_size` | 1 to 20 | 3 | an accident kills 1 to this many times the power level |
+| `soil_gain` | 0 to 1 | 0.01 | soil gained in a year of plenty |
+| `soil_loss` | 0 to 1 | 0.004 | soil lost in any other year |
+| `soil_plenty` | 0.5 to 3 | 1.1 | a year of plenty: food is at least this many times the need |
+| `drought_harvest` | 0 to 1 | 0.6 | harvest left in a dry year |
+| `hunger_death` | 0 to 1 | 0.22 | extra chance to die when there is no food at all |
+| `births` | 0.01 to 1 | 0.15 | chance of a child per adult and year when fed |
+| `repair` | 0 to 1 | 0.15 | chance that a very careful person tries to repair a failing recipe |
 | `valleys`, `founders`, `land` | see `spec.rs` | 6, 20, 40 | size of the world |
 | `first_seed` | 1 or more | 1 | first of the paired histories. Use seeds nobody has looked at to confirm something you noticed |
 | `control` | a file name | control | what it is compared with |

@@ -118,7 +118,7 @@ impl Ctx {
 
     fn accident(&self, v: &mut Village, y: u32, level: usize) {
         let alive = v.people.iter().filter(|p| p.age & DEAD == 0).count();
-        let n = (alive / 2).min(1 + v.r.below(3 * level));
+        let n = (alive / 2).min(1 + v.r.below((self.s.accident_size * level as f64) as usize));
         let mut k = 0;
         while k < n {
             let i = v.r.below(v.people.len());
@@ -138,10 +138,10 @@ impl Ctx {
         let ratio = cap * (1.0 + v.bonus) / v.people.len() as f64;
         v.bonus = 0.0;
         v.hunger = (1.0 - ratio).max(0.0);
-        if self.s.soil.is_none() { v.soil = (v.soil + if ratio > 1.1 { 0.01 } else { -0.004 }).clamp(0.2, 1.0); }
-        let (heal, hunger, last) = (1.0 - 0.07 * l[1], v.hunger * 0.22, self.hazard.len() - 1);
+        if self.s.soil.is_none() { v.soil = (v.soil + if ratio > self.s.soil_plenty { self.s.soil_gain } else { -self.s.soil_loss }).clamp(0.2, 1.0); }
+        let (heal, hunger, last) = (1.0 - 0.07 * l[1], v.hunger * self.s.hunger_death, self.hazard.len() - 1);
         // A longer life spreads the same number of children over more years.
-        let rate = 0.15 / self.s.lifespan * ratio.clamp(0.0, 1.15) * (1.0 + 0.04 * l[2]);
+        let rate = self.s.births / self.s.lifespan * ratio.clamp(0.0, 1.15) * (1.0 + 0.04 * l[2]);
         let (r, top) = (&mut v.r, self.top);
         let (mut kept, mut kids, mut adults, mut teens) = (0u32, 0, 0u32, vec![]);
         v.people.retain_mut(|q| {
@@ -197,10 +197,10 @@ impl Ctx {
     fn mend(&self, v: &mut Village, y: u32, i: usize, d: usize) {
         let q = v.people[i];
         let (at, len, careful) = (q.lvl(d), q.len(d), trait_of(q.tr, CAREFUL));
-        if d == POWER && len >= 3 && v.r.f() < 0.02 * (1.5 - careful) {
+        if d == POWER && len >= 3 && v.r.f() < 0.02 * (1.5 - careful) * self.s.accident_chance {
             self.accident(v, y, len);
             v.people[i].set(d, at, at);
-        } else if v.r.f() < 0.15 * careful {
+        } else if v.r.f() < self.s.repair * careful {
             let mut s = q.stage(d, at);
             let j = v.r.below(2) * 2;
             s.swap(j, j + 1);
@@ -227,7 +227,7 @@ impl Ctx {
             v.people[i].set(d, at + 1, at + 1);
             v.found[d] = (s[0], s[1]);
             v.count[DISC] += 1;
-        } else if d == POWER && at >= 3 && v.r.f() < 0.04 { self.accident(v, y, at); }
+        } else if d == POWER && at >= 3 && v.r.f() < 0.04 * self.s.accident_chance { self.accident(v, y, at); }
     }
 
     fn take_stock(&self, v: &mut Village, y: u32) {
@@ -305,7 +305,7 @@ impl Universe {
         let y = self.year;
         let mut world = self.r.gauss(1.0, 0.08);
         if self.r.f() < self.c.s.drought {
-            world *= 0.6;
+            world *= self.c.s.drought_harvest;
             self.events.push(Event { y, k: "drought", v: u32::MAX, t: "A dry year in every valley.".into(), w: 1 });
         }
         let c = &self.c;
@@ -613,6 +613,14 @@ mod tests {
         assert!(soils(Some(0.5)).iter().all(|x| *x == 0.5));
         assert!(soils(None).iter().any(|x| *x != 1.0));
         assert_eq!((Spec::parse("soil = live").unwrap().soil, Spec::parse("soil = 0.35").unwrap().soil), (None, Some(0.35)));
+    }
+    #[test] fn every_chosen_number_changes_history() {
+        let end = |line: &str| (1..=4).map(|seed| run(&Spec::parse(&format!("years = 600\nexperiment = 0.1\nlaw = ordered\ndrought = 0.1\n{line}")).unwrap(), seed, 1, false).st.v).collect::<Vec<_>>();
+        let normal = end("");
+        for k in ["accident_chance = 2", "accident_size = 6", "soil_gain = 0.02", "soil_loss = 0.008", "soil_plenty = 1.2", "drought_harvest = 0.3", "hunger_death = 0.44", "births = 0.2", "repair = 0.3"] {
+            assert_ne!(end(k), normal, "{k}");
+        }
+        assert_eq!(end("accident_chance = 0").iter().map(|v| v[8]).sum::<f64>(), 0.0);
     }
     #[test] fn longer_lifespan_means_older_people() {
         let old = |l| run(&Spec { lifespan: l, years: 400, ..Spec::default() }, 2, 1, false).v.iter().flat_map(|v| &v.people).map(|p| p.years()).max().unwrap();

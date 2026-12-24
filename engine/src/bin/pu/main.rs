@@ -17,6 +17,7 @@ const HELP: &str = "pu new NAME                  start a universe file (then edi
 pu check NAME                is it valid, does it have a guess?
 pu run NAME [PAIRS]          compare it with its control, judge the guess, update the dashboard
 pu all [PAIRS]               the same for every universe
+pu sweep NAME                does the result survive other values of the numbers we chose? (universes/NAME.sweep)
 pu world NAME [key=value]    one big world. PU_GB=12 memory cap
                              every run: PU_CPUS=4, pauses at PU_PAUSE_C=82 until 5 C cooler
 pu ask NAME SEED             what the six leaders see now
@@ -119,10 +120,12 @@ impl Pu {
         })
     }
     /// When the guess was saved in git: "commit time", or None when the universe or its control was changed since.
-    fn guess_saved(&self, name: &str) -> Option<(String, String)> {
+    fn guess_saved(&self, name: &str) -> Option<(String, String)> { self.saved(name, false) }
+    fn saved(&self, name: &str, sweep: bool) -> Option<(String, String)> {
         let text = fs::read_to_string(self.root.join(format!("universes/{name}.txt"))).ok()?;
         let control = text.lines().filter_map(|l| l.split('#').next()?.split_once('=')).filter(|p| p.0.trim() == "control").last().map_or("control", |p| p.1.trim());
-        let files = [format!("universes/{name}.txt"), format!("universes/{control}.txt")];
+        let mut files = vec![format!("universes/{name}.txt"), format!("universes/{control}.txt")];
+        if sweep { files.push(format!("universes/{name}.sweep")); }
         let git = |a: &[&str], f: &[String]| Command::new("git").arg("-C").arg(&self.root).args(a).arg("--").args(f).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
         if !git(&["status", "--porcelain", "--ignored"], &files)?.is_empty() { return None }
         let (c, t) = git(&["log", "-1", "--format=%h %ct"], &files)?.split_once(' ').map(|p| (p.0.to_string(), p.1.to_string()))?;
@@ -144,6 +147,17 @@ impl Pu {
         let mut d = value::Value::read(self.small(&["report", "/universes", name, pairs, &env("PU_CPUS", 4usize)?.to_string()])?.trim())?;
         if let Some((commit, time)) = saved { d.put("guess_commit", value::Value::Str(commit)); d.put("guess_time", value::Value::Raw(time)); }
         self.save(&d.write(), name)
+    }
+    fn sweep(&self, name: &str) -> Res<()> {
+        let saved = self.saved(named(name)?, true);
+        if saved.is_none() { eprintln!("note: the plan is not committed as it is now, so nothing proves it was written before the run") }
+        let mut d = value::Value::read(self.small(&["sweep", "/universes", name, &env("PU_CPUS", 4usize)?.to_string()])?.trim())?;
+        if let Some((commit, time)) = saved { d.put("guess_commit", value::Value::Str(commit)); d.put("guess_time", value::Value::Raw(time)); }
+        // Its own folder: the dashboard shows comparisons, not sweeps.
+        fs::create_dir_all(self.root.join("results/sweeps")).map_err(|e| e.to_string())?;
+        site::write(&self.root.join(format!("results/sweeps/{name}.json")), &d.write())?;
+        println!("saved results/sweeps/{name}.json");
+        Ok(())
     }
     fn all(&self, pairs: &str) -> Res<()> {
         let mut u: Vec<String> = fs::read_dir(self.root.join("universes")).map_err(|e| e.to_string())?.flatten()
@@ -217,6 +231,7 @@ impl Pu {
             ["check", name] => self.check(name),
             ["run", name] => self.run(name, "5000"),
             ["run", name, pairs] => self.run(name, pairs),
+            ["sweep", name] => self.sweep(name),
             ["all"] => self.all("5000"),
             ["all", pairs] => self.all(pairs),
             ["world", name, over @ ..] => self.world(name, over),
@@ -281,6 +296,11 @@ mod tests {
         assert!(p.guess_saved("a").is_some());
         put("c.txt", "war = off\n");
         assert_eq!(p.guess_saved("a"), None);
+        git(&["commit", "-qam", "y"]);
+        put("a.sweep", "predict = pop up\n");
+        assert!(p.guess_saved("a").is_some() && p.saved("a", true).is_none());
+        git(&["add", "."]); git(&["commit", "-qm", "z"]);
+        assert!(p.saved("a", true).is_some());
         fs::remove_dir_all(d).unwrap();
     }
     #[test] fn new_never_overwrites() {

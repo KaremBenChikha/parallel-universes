@@ -2,6 +2,7 @@
 mod json;
 mod sim;
 mod spec;
+mod sweep;
 use json::{arr, n, q};
 use sim::{parse_answers, valley_name, Stats, Universe, KEYS};
 use spec::Spec;
@@ -78,7 +79,7 @@ fn head(name: &str, s: &Spec) -> String {
     format!("\"id\":{},\"name\":{},\"change\":{},\"guess\":{},\"made\":{}", q(name), q(&s.name), q(&s.change), q(&s.guess), now())
 }
 
-const HELP: &str = "engine check DIR NAME | report DIR NAME PAIRS THREADS | world DIR NAME THREADS [key=value ...] | play DIR NAME SEED ANSWERS | stats DIR NAME RUNS THREADS";
+const HELP: &str = "engine check DIR NAME | report DIR NAME PAIRS THREADS | world DIR NAME THREADS [key=value ...] | play DIR NAME SEED ANSWERS | stats DIR NAME RUNS THREADS | sweep DIR NAME THREADS";
 
 fn go(a: &[String]) -> Result<(), String> {
     let int = |s: &str| s.parse::<usize>().ok().filter(|x| *x > 0).ok_or(HELP.to_string());
@@ -104,6 +105,25 @@ fn go(a: &[String]) -> Result<(), String> {
             println!("{{{},\"control\":{},\"pairs\":{pairs},\"first_seed\":{},\"years\":{},\"seconds\":{},\"mb\":{},\"settings\":{},\"diff\":{diff},\"predict\":{pred},\"metrics\":{},\"extinct\":[{},{}],\"series\":[{},{}],\"sample\":[{},{}]}}",
                 head(name, &x), q(&c.name), x.first_seed, x.years, n(secs), n(peak_mb()), arr(x.settings().iter().map(|s| arr([q(s.0), q(&s.1)]))),
                 arr(rs.iter().map(|r| arr([q(r.key), n(r.a), n(r.b), n(r.d), n(r.ci)]))), ex(&p), ex(&r), mean_series(&p), mean_series(&r), sample(&c), sample(&x));
+        }
+        ["sweep", dir, name, threads] => {
+            let (x, threads) = (load(&file(dir, name)?)?, int(threads)?);
+            let c = load(&file(dir, &x.control)?)?;
+            let f = file(dir, name)?.replace(".txt", ".sweep");
+            let plan = sweep::Plan::parse(&std::fs::read_to_string(&f).map_err(|e| format!("{f}: {e}"))?, &c, &x).map_err(|e| format!("{f}: {e}"))?;
+            let (t, total) = (Instant::now(), plan.rows.len());
+            let mut out = vec![];
+            for (i, w) in plan.rows.iter().enumerate() {
+                let (p, r) = (many(&w.control, plan.first_seed, plan.pairs, threads), many(&w.world, plan.first_seed, plan.pairs, threads));
+                let rs = rows(&p, &r);
+                let m = rs.iter().find(|r| r.key == plan.metric).unwrap();
+                let v = verdict(m, &plan.dir);
+                let ex = |r: &[Stats]| r.iter().filter(|s| s.extinct.is_some()).count();
+                eprintln!("{}/{total} {:.0} s  {:.1} -> {:.1}  {v}  {}", i + 1, t.elapsed().as_secs_f64(), m.a, m.b, w.label);
+                out.push(arr([q(&w.label), n(m.a), n(m.b), n(m.d), n(m.ci), q(v), arr([ex(&p).to_string(), ex(&r).to_string()])]));
+            }
+            println!("{{{},\"kind\":\"sweep\",\"control\":{},\"pairs\":{},\"first_seed\":{},\"metric\":{},\"direction\":{},\"seconds\":{},\"rows\":{}}}",
+                head(name, &x), q(&c.name), plan.pairs, plan.first_seed, q(&plan.metric), q(&plan.dir), n(t.elapsed().as_secs_f64()), arr(out));
         }
         ["stats", dir, name, runs, threads] => {
             let r = many(&load(&file(dir, name)?)?, 1, int(runs)?, int(threads)?);

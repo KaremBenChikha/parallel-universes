@@ -29,6 +29,16 @@ pub struct Spec {
     pub drought: f64,
     /// None: soil wears out and recovers. Some(x): it stays at x whatever happens.
     pub soil: Option<f64>,
+    /// Numbers we chose. They are settings so that `pu sweep` can test how much the results depend on them.
+    pub accident_chance: f64,
+    pub accident_size: f64,
+    pub soil_gain: f64,
+    pub soil_loss: f64,
+    pub soil_plenty: f64,
+    pub drought_harvest: f64,
+    pub hunger_death: f64,
+    pub births: f64,
+    pub repair: f64,
     pub writing: bool,
     pub war: bool,
 }
@@ -71,7 +81,9 @@ impl Default for Spec {
             name: "unnamed".into(), change: String::new(), guess: String::new(), control: "control".into(), predict: vec![], first_seed: 1,
             neighbours: 5, law: abelian(), years: 1000,
             valleys: 6, founders: 20, land: 40.0, council: 10, swap: 0.03, substitute: 0.004, script_factor: 0.25,
-            script_cost: 0.08, experiment: 0.01, lifespan: 1.0, drought: 0.025, soil: None, writing: true, war: true,
+            script_cost: 0.08, experiment: 0.01, lifespan: 1.0, drought: 0.025, soil: None,
+            accident_chance: 1.0, accident_size: 3.0, soil_gain: 0.01, soil_loss: 0.004, soil_plenty: 1.1, drought_harvest: 0.6, hunger_death: 0.22, births: 0.15, repair: 0.15,
+            writing: true, war: true,
         }
     }
 }
@@ -137,6 +149,15 @@ impl Spec {
             "lifespan" => self.lifespan = num(k, v, 0.5, 20.0)?,
             "drought" => self.drought = num(k, v, 0.0, 1.0)?,
             "soil" => self.soil = if v == "live" { None } else { Some(num(k, v, 0.2, 1.0)?) },
+            "accident_chance" => self.accident_chance = num(k, v, 0.0, 10.0)?,
+            "accident_size" => self.accident_size = num(k, v, 1.0, 20.0)?,
+            "soil_gain" => self.soil_gain = num(k, v, 0.0, 1.0)?,
+            "soil_loss" => self.soil_loss = num(k, v, 0.0, 1.0)?,
+            "soil_plenty" => self.soil_plenty = num(k, v, 0.5, 3.0)?,
+            "drought_harvest" => self.drought_harvest = num(k, v, 0.0, 1.0)?,
+            "hunger_death" => self.hunger_death = num(k, v, 0.0, 1.0)?,
+            "births" => self.births = num(k, v, 0.01, 1.0)?,
+            "repair" => self.repair = num(k, v, 0.0, 1.0)?,
             "writing" => self.writing = flag(k, v)?,
             "war" => self.war = flag(k, v)?,
             _ => return Err(format!("unknown key '{k}': the engine does not simulate that")),
@@ -163,6 +184,8 @@ impl Spec {
              ("swap", self.swap.to_string()), ("substitute", self.substitute.to_string()), ("writing", on(self.writing)),
              ("script_factor", self.script_factor.to_string()), ("script_cost", self.script_cost.to_string()),
              ("experiment", self.experiment.to_string()), ("lifespan", self.lifespan.to_string()), ("drought", self.drought.to_string()),
-             ("soil", self.soil.map_or("live".into(), |x| x.to_string())), ("war", on(self.war))]
+             ("soil", self.soil.map_or("live".into(), |x| x.to_string())),
+             ("accident_chance", self.accident_chance.to_string()), ("accident_size", self.accident_size.to_string()), ("soil_gain", self.soil_gain.to_string()), ("soil_loss", self.soil_loss.to_string()), ("soil_plenty", self.soil_plenty.to_string()), ("drought_harvest", self.drought_harvest.to_string()), ("hunger_death", self.hunger_death.to_string()), ("births", self.births.to_string()), ("repair", self.repair.to_string()),
+             ("war", on(self.war))]
     }
 }
