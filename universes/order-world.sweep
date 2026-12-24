@@ -1,0 +1,86 @@
+# Known result: when order matters, more people die in accidents. Guess: it holds in every one-at-a-time row, and in at least 36 of the 40 random worlds.
+predict = accident_deaths up
+first_seed = 20001
+pairs = 1000
+
+# One at a time: half and double
+swap = 0.015
+swap = 0.06
+substitute = 0.002
+substitute = 0.008
+experiment = 0.005
+experiment = 0.02
+drought = 0.0125
+drought = 0.05
+script_factor = 0.125
+script_factor = 0.5
+script_cost = 0.04
+script_cost = 0.16
+land = 20
+land = 80
+council = 5
+council = 20
+founders = 10
+founders = 40
+accident_chance = 0.5
+accident_chance = 2
+accident_size = 1.5
+accident_size = 6
+soil_gain = 0.005
+soil_gain = 0.02
+soil_loss = 0.002
+soil_loss = 0.008
+hunger_death = 0.11
+hunger_death = 0.44
+repair = 0.075
+repair = 0.3
+
+# One at a time, smaller steps: half or double is impossible, or could empty the valleys
+births = 0.12
+births = 0.2
+soil_plenty = 1.0
+soil_plenty = 1.2
+drought_harvest = 0.4
+drought_harvest = 0.8
+
+# All at once: 40 random worlds, every number drawn between the two values above (even on a log scale)
+swap = 0.0176, substitute = 0.00345, experiment = 0.0196, drought = 0.0248, script_factor = 0.256, script_cost = 0.0417, land = 65.7, council = 14, founders = 13, accident_chance = 1.09, accident_size = 1.5, soil_gain = 0.00561, soil_loss = 0.00773, hunger_death = 0.299, repair = 0.198, births = 0.19, soil_plenty = 1.1, drought_harvest = 0.783
+swap = 0.0364, substitute = 0.00744, experiment = 0.0069, drought = 0.0151, script_factor = 0.195, script_cost = 0.0998, land = 37.8, council = 10, founders = 11, accident_chance = 0.776, accident_size = 3.16, soil_gain = 0.0199, soil_loss = 0.00251, hunger_death = 0.251, repair = 0.128, births = 0.133, soil_plenty = 1.16, drought_harvest = 0.426
+swap = 0.0157, substitute = 0.00632, experiment = 0.0156, drought = 0.0477, script_factor = 0.303, script_cost = 0.101, land = 52.9, council = 10, founders = 18, accident_chance = 0.559, accident_size = 3.99, soil_gain = 0.00684, soil_loss = 0.00561, hunger_death = 0.148, repair = 0.124, births = 0.12, soil_plenty = 1.2, drought_harvest = 0.613
+swap = 0.0216, substitute = 0.00314, experiment = 0.0157, drought = 0.0248, script_factor = 0.2, script_cost = 0.0577, land = 58, council = 17, founders = 12, accident_chance = 1.84, accident_size = 2.24, soil_gain = 0.0135, soil_loss = 0.00549, hunger_death = 0.278, repair = 0.24, births = 0.133, soil_plenty = 1.06, drought_harvest = 0.433
+swap = 0.0194, substitute = 0.00581, experiment = 0.0107, drought = 0.0491, script_factor = 0.363, script_cost = 0.146, land = 74.4, council = 16, founders = 31, accident_chance = 0.552, accident_size = 5.15, soil_gain = 0.0114, soil_loss = 0.0056, hunger_death = 0.306, repair = 0.0826, births = 0.197, soil_plenty = 1.14, drought_harvest = 0.509
+swap = 0.0567, substitute = 0.00389, experiment = 0.0138, drought = 0.0281, script_factor = 0.227, script_cost = 0.122, land = 52.2, council = 8, founders = 29, accident_chance = 1.09, accident_size = 2.02, soil_gain = 0.0124, soil_loss = 0.00302, hunger_death = 0.273, repair = 0.182, births = 0.155, soil_plenty = 1.11, drought_harvest = 0.551
+swap = 0.0406, substitute = 0.00685, experiment = 0.00968, drought = 0.0498, script_factor = 0.467, script_cost = 0.0495, land = 34, council = 12, founders = 18, accident_chance = 0.581, accident_size = 2.41, soil_gain = 0.0068, soil_loss = 0.00622, hunger_death = 0.27, repair = 0.101, births = 0.199, soil_plenty = 1.09, drought_harvest = 0.414
+swap = 0.0199, substitute = 0.00256, experiment = 0.0119, drought = 0.0366, script_factor = 0.165, script_cost = 0.149, land = 27.7, council = 5, founders = 18, accident_chance = 0.514, accident_size = 5.16, soil_gain = 0.0082, soil_loss = 0.00269, hunger_death = 0.239, repair = 0.199, births = 0.182, soil_plenty = 1.02, drought_harvest = 0.463
+swap = 0.0181, substitute = 0.00289, experiment = 0.00602, drought = 0.0491, script_factor = 0.341, script_cost = 0.0969, land = 33.9, council = 10, founders = 24, accident_chance = 1.15, accident_size = 1.85, soil_gain = 0.00643, soil_loss = 0.00493, hunger_death = 0.253, repair = 0.108, births = 0.126, soil_plenty = 1.07, drought_harvest = 0.614
+swap = 0.0465, substitute = 0.00743, experiment = 0.00553, drought = 0.0302, script_factor = 0.435, script_cost = 0.139, land = 22.5, council = 12, founders = 29, accident_chance = 0.626, accident_size = 2.53, soil_gain = 0.00776, soil_loss = 0.00781, hunger_death = 0.317, repair = 0.125, births = 0.143, soil_plenty = 1.14, drought_harvest = 0.787
+swap = 0.052, substitute = 0.00713, experiment = 0.00514, drought = 0.0146, script_factor = 0.145, script_cost = 0.0495, land = 38.6, council = 6, founders = 16, accident_chance = 0.612, accident_size = 2.16, soil_gain = 0.00606, soil_loss = 0.00468, hunger_death = 0.359, repair = 0.0931, births = 0.187, soil_plenty = 1.01, drought_harvest = 0.572
+swap = 0.0224, substitute = 0.00211, experiment = 0.00555, drought = 0.0418, script_factor = 0.433, script_cost = 0.0881, land = 44.3, council = 12, founders = 10, accident_chance = 1.58, accident_size = 3.14, soil_gain = 0.0054, soil_loss = 0.00476, hunger_death = 0.394, repair = 0.25, births = 0.151, soil_plenty = 1.12, drought_harvest = 0.416
+swap = 0.0518, substitute = 0.00242, experiment = 0.00858, drought = 0.0454, script_factor = 0.224, script_cost = 0.134, land = 34.8, council = 19, founders = 38, accident_chance = 1.72, accident_size = 5.38, soil_gain = 0.0135, soil_loss = 0.00339, hunger_death = 0.304, repair = 0.183, births = 0.191, soil_plenty = 1.12, drought_harvest = 0.445
+swap = 0.0179, substitute = 0.00512, experiment = 0.0134, drought = 0.0264, script_factor = 0.15, script_cost = 0.0457, land = 39.8, council = 8, founders = 26, accident_chance = 0.524, accident_size = 2.27, soil_gain = 0.0119, soil_loss = 0.00408, hunger_death = 0.118, repair = 0.148, births = 0.127, soil_plenty = 1, drought_harvest = 0.613
+swap = 0.0163, substitute = 0.00581, experiment = 0.00856, drought = 0.0212, script_factor = 0.479, script_cost = 0.146, land = 46.3, council = 6, founders = 19, accident_chance = 0.588, accident_size = 5.38, soil_gain = 0.0105, soil_loss = 0.00376, hunger_death = 0.146, repair = 0.251, births = 0.134, soil_plenty = 1.12, drought_harvest = 0.635
+swap = 0.0427, substitute = 0.00349, experiment = 0.0131, drought = 0.0495, script_factor = 0.318, script_cost = 0.0712, land = 41, council = 14, founders = 16, accident_chance = 1.25, accident_size = 4.57, soil_gain = 0.00674, soil_loss = 0.00556, hunger_death = 0.248, repair = 0.218, births = 0.17, soil_plenty = 1.13, drought_harvest = 0.434
+swap = 0.0304, substitute = 0.00662, experiment = 0.00862, drought = 0.0402, script_factor = 0.134, script_cost = 0.0748, land = 32.6, council = 8, founders = 16, accident_chance = 1.95, accident_size = 2.61, soil_gain = 0.0122, soil_loss = 0.00768, hunger_death = 0.362, repair = 0.228, births = 0.162, soil_plenty = 1.04, drought_harvest = 0.677
+swap = 0.0557, substitute = 0.00482, experiment = 0.00704, drought = 0.0301, script_factor = 0.142, script_cost = 0.142, land = 79.5, council = 5, founders = 29, accident_chance = 1.01, accident_size = 1.99, soil_gain = 0.00573, soil_loss = 0.00426, hunger_death = 0.432, repair = 0.205, births = 0.188, soil_plenty = 1.12, drought_harvest = 0.422
+swap = 0.0481, substitute = 0.00467, experiment = 0.0119, drought = 0.0333, script_factor = 0.142, script_cost = 0.0454, land = 52.6, council = 10, founders = 29, accident_chance = 0.791, accident_size = 4.9, soil_gain = 0.0149, soil_loss = 0.00349, hunger_death = 0.114, repair = 0.274, births = 0.128, soil_plenty = 1.16, drought_harvest = 0.566
+swap = 0.0163, substitute = 0.0037, experiment = 0.0122, drought = 0.0416, script_factor = 0.358, script_cost = 0.0631, land = 27.4, council = 10, founders = 32, accident_chance = 0.855, accident_size = 4.41, soil_gain = 0.00654, soil_loss = 0.00217, hunger_death = 0.2, repair = 0.142, births = 0.133, soil_plenty = 1.03, drought_harvest = 0.443
+swap = 0.033, substitute = 0.00511, experiment = 0.00825, drought = 0.015, script_factor = 0.227, script_cost = 0.0546, land = 51.5, council = 16, founders = 10, accident_chance = 0.753, accident_size = 3.76, soil_gain = 0.0192, soil_loss = 0.00607, hunger_death = 0.235, repair = 0.131, births = 0.185, soil_plenty = 1.18, drought_harvest = 0.549
+swap = 0.0563, substitute = 0.00796, experiment = 0.0161, drought = 0.0209, script_factor = 0.382, script_cost = 0.117, land = 21.3, council = 10, founders = 16, accident_chance = 0.965, accident_size = 3.81, soil_gain = 0.0157, soil_loss = 0.00385, hunger_death = 0.267, repair = 0.223, births = 0.169, soil_plenty = 1.05, drought_harvest = 0.55
+swap = 0.051, substitute = 0.00355, experiment = 0.00776, drought = 0.0195, script_factor = 0.337, script_cost = 0.101, land = 28, council = 11, founders = 17, accident_chance = 1.18, accident_size = 3.74, soil_gain = 0.0128, soil_loss = 0.00304, hunger_death = 0.14, repair = 0.244, births = 0.148, soil_plenty = 1.07, drought_harvest = 0.716
+swap = 0.0246, substitute = 0.00392, experiment = 0.0057, drought = 0.0476, script_factor = 0.237, script_cost = 0.0411, land = 68.8, council = 12, founders = 27, accident_chance = 0.943, accident_size = 4.3, soil_gain = 0.00853, soil_loss = 0.00345, hunger_death = 0.234, repair = 0.162, births = 0.145, soil_plenty = 1.01, drought_harvest = 0.738
+swap = 0.0428, substitute = 0.00452, experiment = 0.011, drought = 0.0352, script_factor = 0.412, script_cost = 0.134, land = 62.5, council = 6, founders = 10, accident_chance = 0.584, accident_size = 4.97, soil_gain = 0.0159, soil_loss = 0.00615, hunger_death = 0.34, repair = 0.192, births = 0.18, soil_plenty = 1.07, drought_harvest = 0.456
+swap = 0.0346, substitute = 0.00396, experiment = 0.00695, drought = 0.0305, script_factor = 0.409, script_cost = 0.0657, land = 28.3, council = 10, founders = 20, accident_chance = 0.718, accident_size = 5.29, soil_gain = 0.00519, soil_loss = 0.00333, hunger_death = 0.273, repair = 0.118, births = 0.129, soil_plenty = 1.14, drought_harvest = 0.42
+swap = 0.0213, substitute = 0.00566, experiment = 0.0079, drought = 0.0125, script_factor = 0.248, script_cost = 0.0546, land = 41, council = 6, founders = 14, accident_chance = 0.512, accident_size = 2.02, soil_gain = 0.00731, soil_loss = 0.00629, hunger_death = 0.237, repair = 0.0861, births = 0.137, soil_plenty = 1.15, drought_harvest = 0.551
+swap = 0.0234, substitute = 0.00277, experiment = 0.0102, drought = 0.0418, script_factor = 0.127, script_cost = 0.0483, land = 49.7, council = 7, founders = 10, accident_chance = 1.16, accident_size = 4.98, soil_gain = 0.00688, soil_loss = 0.00523, hunger_death = 0.114, repair = 0.155, births = 0.131, soil_plenty = 1.09, drought_harvest = 0.425
+swap = 0.0456, substitute = 0.00416, experiment = 0.00773, drought = 0.0138, script_factor = 0.227, script_cost = 0.0578, land = 64.5, council = 10, founders = 25, accident_chance = 0.585, accident_size = 1.77, soil_gain = 0.00784, soil_loss = 0.00624, hunger_death = 0.317, repair = 0.257, births = 0.153, soil_plenty = 1.11, drought_harvest = 0.406
+swap = 0.049, substitute = 0.00276, experiment = 0.00728, drought = 0.0326, script_factor = 0.18, script_cost = 0.14, land = 70, council = 10, founders = 20, accident_chance = 1.46, accident_size = 2.81, soil_gain = 0.00914, soil_loss = 0.00271, hunger_death = 0.111, repair = 0.263, births = 0.159, soil_plenty = 1.15, drought_harvest = 0.621
+swap = 0.0445, substitute = 0.00249, experiment = 0.0062, drought = 0.0148, script_factor = 0.14, script_cost = 0.0691, land = 20.1, council = 15, founders = 35, accident_chance = 0.636, accident_size = 2.4, soil_gain = 0.0139, soil_loss = 0.00348, hunger_death = 0.113, repair = 0.0805, births = 0.166, soil_plenty = 1, drought_harvest = 0.468
+swap = 0.0577, substitute = 0.00651, experiment = 0.00601, drought = 0.0252, script_factor = 0.375, script_cost = 0.0732, land = 49.1, council = 11, founders = 14, accident_chance = 1.82, accident_size = 1.53, soil_gain = 0.00522, soil_loss = 0.00658, hunger_death = 0.251, repair = 0.097, births = 0.124, soil_plenty = 1.07, drought_harvest = 0.652
+swap = 0.0264, substitute = 0.00261, experiment = 0.0066, drought = 0.0308, script_factor = 0.277, script_cost = 0.0517, land = 41.8, council = 6, founders = 18, accident_chance = 1.4, accident_size = 5.54, soil_gain = 0.0118, soil_loss = 0.00531, hunger_death = 0.157, repair = 0.154, births = 0.186, soil_plenty = 1.17, drought_harvest = 0.411
+swap = 0.0163, substitute = 0.00387, experiment = 0.00739, drought = 0.0129, script_factor = 0.409, script_cost = 0.0537, land = 27, council = 13, founders = 12, accident_chance = 0.551, accident_size = 4.86, soil_gain = 0.00546, soil_loss = 0.00273, hunger_death = 0.293, repair = 0.147, births = 0.124, soil_plenty = 1.09, drought_harvest = 0.553
+swap = 0.0275, substitute = 0.00206, experiment = 0.00919, drought = 0.0394, script_factor = 0.138, script_cost = 0.0565, land = 47.1, council = 6, founders = 21, accident_chance = 1.49, accident_size = 5.6, soil_gain = 0.00883, soil_loss = 0.00375, hunger_death = 0.215, repair = 0.15, births = 0.133, soil_plenty = 1.08, drought_harvest = 0.573
+swap = 0.0571, substitute = 0.00239, experiment = 0.013, drought = 0.0427, script_factor = 0.369, script_cost = 0.0534, land = 47.5, council = 14, founders = 25, accident_chance = 0.639, accident_size = 1.72, soil_gain = 0.0078, soil_loss = 0.00444, hunger_death = 0.285, repair = 0.143, births = 0.129, soil_plenty = 1.11, drought_harvest = 0.64
+swap = 0.0277, substitute = 0.0021, experiment = 0.00614, drought = 0.0165, script_factor = 0.249, script_cost = 0.14, land = 54, council = 5, founders = 12, accident_chance = 0.561, accident_size = 2.43, soil_gain = 0.00558, soil_loss = 0.00592, hunger_death = 0.186, repair = 0.206, births = 0.134, soil_plenty = 1.1, drought_harvest = 0.707
+swap = 0.0224, substitute = 0.00431, experiment = 0.0197, drought = 0.031, script_factor = 0.152, script_cost = 0.0437, land = 30.5, council = 16, founders = 22, accident_chance = 0.501, accident_size = 3.72, soil_gain = 0.00515, soil_loss = 0.00289, hunger_death = 0.127, repair = 0.297, births = 0.143, soil_plenty = 1.02, drought_harvest = 0.535
+swap = 0.0529, substitute = 0.00205, experiment = 0.0052, drought = 0.0191, script_factor = 0.13, script_cost = 0.0471, land = 34.2, council = 7, founders = 16, accident_chance = 0.632, accident_size = 5.59, soil_gain = 0.00681, soil_loss = 0.00493, hunger_death = 0.335, repair = 0.276, births = 0.141, soil_plenty = 1.09, drought_harvest = 0.644
+swap = 0.0458, substitute = 0.00341, experiment = 0.0108, drought = 0.0457, script_factor = 0.329, script_cost = 0.129, land = 71, council = 10, founders = 30, accident_chance = 0.906, accident_size = 4.02, soil_gain = 0.0109, soil_loss = 0.00207, hunger_death = 0.262, repair = 0.296, births = 0.169, soil_plenty = 1.16, drought_harvest = 0.552
