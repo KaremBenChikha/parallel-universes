@@ -1,0 +1,5 @@
+name = Order World
+change = joining matter is not abelian
+guess = knowledge is lost more often
+law = ordered
+predict = losses up

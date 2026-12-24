@@ -1,0 +1,8 @@
+name = Planet
+change = same law as ours, but thousands of towns on one planet
+guess = with this many people every craft is found quickly, then growth stops
+predict = craft up
+valleys = 1000
+founders = 200
+land = 400
+years = 300

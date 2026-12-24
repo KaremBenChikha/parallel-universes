@@ -1,0 +1,5 @@
+name = Long Lives
+change = people live about 4 times longer, with the same number of children
+guess = fewer crafts are forgotten
+lifespan = 4
+predict = losses down

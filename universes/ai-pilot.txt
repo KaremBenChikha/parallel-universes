@@ -1,0 +1,7 @@
+name = First steps
+change = the leaders are an AI, not rules
+guess = an AI writes recipes down earlier than the rules do
+predict = scripts up
+control = order-world
+law = ordered
+years = 100

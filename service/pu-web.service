@@ -1,0 +1,12 @@
+[Unit]
+Description=Parallel universes dashboard: finance-rs in rootless Podman, no network, socket passed in
+Requires=pu-web.socket
+After=pu-web.socket
+[Service]
+Type=notify
+NotifyAccess=all
+ExecStart=/usr/bin/podman run --rm --replace --name pu-web --sdnotify=conmon --cgroups=split --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 --memory 32m --memory-swap 32m --pids-limit 160 -v %h/Documents/Research/parallel-universes/site:/site:ro finrs-finance-rs:dev --root /site
+Delegate=yes
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15

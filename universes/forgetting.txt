@@ -1,0 +1,5 @@
+name = Forgetting World
+change = nothing can ever be written down
+guess = knowledge stops growing at a lower level
+writing = off
+predict = craft down

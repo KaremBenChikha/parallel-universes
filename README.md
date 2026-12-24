@@ -1,0 +1,64 @@
+# Parallel universes
+
+Change one law of a world, keep everything else the same, write down a guess, and let the engine judge it.
+
+## The workflow
+
+```
+idea -> pu new NAME -> pu check NAME -> pu run NAME -> dashboard -> next idea
+        one change,     refuses unknown   5000 paired     hypothesis, verdict,
+        one guess       rules, no guess   histories       charts, playback
+```
+
+| Step | Command | Time on Citadel |
+|---|---|---|
+| Write a universe (you, or a Claude session: "make a universe where...") | `./pu new NAME`, then [docs/WRITER.md](docs/WRITER.md) | minutes |
+| Compare with its control, judge the guess, publish | `./pu run NAME` | about 20 s for 10,000 histories |
+| Let an AI play the six leaders | `./pu ask` / `./pu answer`, or `python3 tools/lead.py NAME SEED` | about 5 s per decade of history |
+| One big world, one at a time | `./pu world planet valleys=183000` | see [docs/SIZING.md](docs/SIZING.md) |
+
+Dashboard: https://universes.citadel.internal (internal app: Citadel's Caddy forwards to 127.0.0.1:8095, no port of its own is open).
+
+A verdict is *right* only if the difference is clear of chance (95%) **and** at least 5% of the control. Smaller but real
+differences read "too small to matter". 12 measures per run means a stray "clear" result now and then: judge the guess, not
+whatever moved.
+
+## Parts
+
+| Folder | What |
+|---|---|
+| `universes/` | one text file per universe |
+| `engine/` | the simulator, Rust, no dependencies, rootless Podman without network. `./pu build` runs its tests |
+| `tools/` | dashboard data, Claude leaders |
+| `site/`, `service/` | dashboard, served by finance-rs in Podman (32 MB, no network, systemd user socket) |
+| `minds/` | every decision an AI leader made; the history replays from it for free |
+| `results/` | one JSON per run |
+| `universe/`, `run.py`, `parity.py`, `viewer/` | the first Python version, kept as the reference for the rules |
+
+Remove the dashboard service: `service/install.sh remove`.
+
+## The world
+
+Six valleys, 120 founders with four traits (curious, careful, kind, bold). Recipes live in heads, are copied to children with
+mistakes (3% order swap, 0.4% wrong material), and die with the last person who knows them. Every 10 years each leader picks:
+explore, teach, trade, raid, write recipes down, or settle an empty valley.
+
+**Order World.** In the control, joining matter is abelian (Z6). In Order World it is S3, the smallest non-abelian group. Both
+have 6 materials and equal blind luck, so only order differs.
+
+## Results so far (5000 pairs, 1000 years, 2026-12-24)
+
+| Universe | Guess | Verdict | What moved |
+|---|---|---|---|
+| Order World | knowledge is lost more often | real but too small (+1%) | accident deaths 65.5 to 145.5 |
+| Order World, no swap mistakes (check) | the accident gap disappears | right | nothing |
+| Forgetting World | knowledge stops lower | wrong | accident deaths 65.5 to 96.1, people +7% |
+| Long Lives | fewer crafts forgotten | real but too small (-2%) | knowledge +34%, raids -32%, accident deaths 65.5 to 178.7 |
+
+## Limits of the method
+
+- Rates and rules are chosen, not measured. Results mean "if the world works like this".
+- Writing is probably too weak in the model (Forgetting World does better without it). Fix before drawing conclusions on it.
+- Engine v2 stores traits in 16 steps to save memory. It matches v1 on 24 averages except raids and war deaths in Order World,
+  about 1 to 2% lower (z about -2.4), and v1 matched Python. Chance or rounding, not settled.
+- An AI-led history is one story. It becomes evidence only when repeated many times.

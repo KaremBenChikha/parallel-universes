@@ -1,0 +1,6 @@
+[Unit]
+Description=Parallel universes dashboard (localhost only, Caddy serves it as universes.citadel.internal)
+[Socket]
+ListenStream=127.0.0.1:8095
+[Install]
+WantedBy=sockets.target

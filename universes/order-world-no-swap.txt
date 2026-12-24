@@ -1,0 +1,7 @@
+name = Order World, perfect copyists
+change = check: order mistakes switched off
+guess = the accident gap disappears
+law = ordered
+swap = 0
+control = control-no-swap
+predict = accident_deaths same

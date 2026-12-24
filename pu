@@ -1,0 +1,46 @@
+#!/bin/bash
+# The workflow. ./pu help
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+mkdir -p results minds site/data
+eng() { PU_FLAGS="--name ${PU_NAME:-pu-$$}" engine/run.sh "$@"; }
+save() { [ -s "$1" ] && mv "$1" "results/$2.json" && echo "saved results/$2.json"; }
+temp() { local h; for h in ${PU_SENSORS:-/sys/class/hwmon}/hwmon*; do [ "$(cat "$h/name")" = k10temp ] && echo $(($(cat "$h/temp1_input") / 1000)) && return; done; echo 0; }
+name() { [[ "${1:-}" =~ ^[a-z0-9-]+$ ]] || { echo "name: use a-z, 0-9 and -" >&2; exit 2; }; }
+case "${1:-help}" in
+  build) engine/build.sh ;;
+  new) name "${2:-}"; f=universes/$2.txt; [ -e "$f" ] && { echo "$f exists" >&2; exit 2; }
+    printf '# One change only. Write guess and predict BEFORE running. Settings: docs/WRITER.md\nname = \nchange = \nguess = \npredict = craft down\ncontrol = control\n' > "$f"; echo "$f" ;;
+  check) name "${2:-}"; eng check /universes "$2" ;;
+  run) name "${2:-}"; eng check /universes "$2"; t=$(mktemp); eng report /universes "$2" "${3:-5000}" "${PU_CPUS:-4}" > "$t"; save "$t" "$2"; "$0" site ;;
+  all) for f in universes/*.txt; do n=$(basename "$f" .txt); case $n in control*|planet*|ai-*) ;; *) "$0" run "$n" "${2:-5000}" ;; esac; done ;;
+  world) name "${2:-}"; n=$2; shift 2
+    exec 9> results/.world.lock; flock -n 9 || { echo "a world is already running" >&2; exit 1; }
+    gb=${PU_GB:-12}; free=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
+    [ $((gb + 4)) -le "$free" ] || { echo "asked for $gb GB, $free GB available, 4 GB must stay free for the server" >&2; exit 1; }
+    t=$(mktemp); export PU_CPUS=${PU_CPUS:-4} PU_MEM=${gb}g PU_NAME=pu-world
+    # Heat is the real limit of a small machine: pause at PU_PAUSE_C, go on 10 degrees lower, stop at PU_MAX_C.
+    ( hot=0; while sleep 2; do c=$(temp); max=${PU_MAX_C:-90}; p=${PU_PAUSE_C:-82}
+        if [ "$c" -ge "$max" ]; then echo "stopped: CPU at $c C" >&2; podman kill pu-world >/dev/null || true
+        elif [ "$hot" = 0 ] && [ "$c" -ge "$p" ]; then podman pause pu-world >/dev/null 2>&1 && hot=1 && echo "cooling at $c C" >&2
+        elif [ "$hot" = 1 ] && [ "$c" -le $((p - 10)) ]; then podman unpause pu-world >/dev/null 2>&1 && hot=0; fi; done ) & w=$!
+    trap 'kill $w 2>/dev/null; podman unpause pu-world >/dev/null 2>&1 || true' EXIT
+    eng world /universes "$n" "$PU_CPUS" "$@" > "$t"; save "$t" "$n"; "$0" site ;;
+  ask) name "${2:-}"; f=minds/$2.${3:-1}.tsv; touch "$f"; eng play /universes "$2" "${3:-1}" "/$f" ;;
+  answer) name "${2:-}"; f=minds/$2.$3.tsv; [ -n "${4:-}" ] || exit 2; printf '%s\n' "$4" >> "$f"
+    t=$(mktemp); eng play /universes "$2" "$3" "/$f" > "$t"
+    if grep -q '^{"ask"' "$t"; then cat "$t"; rm "$t"; else save "$t" "$2.led"; "$0" site; echo FINISHED; fi ;;
+  site) python3 -I tools/site.py ;;
+  help|*) cat <<'H'
+pu new NAME                  start a universe file (then edit it, or ask Claude to)
+pu check NAME                is it valid, does it have a guess?
+pu run NAME [PAIRS]          compare it with its control, judge the guess, update the dashboard
+pu all [PAIRS]               the same for every universe
+pu world NAME [key=value]    one big world. PU_GB=12 memory cap, PU_CPUS=4, pauses at PU_PAUSE_C=82, stops at PU_MAX_C=90
+pu ask NAME SEED             what the six leaders see now
+pu answer NAME SEED LINE     their decisions: year TAB Aru=teach: reason TAB Benn=...
+pu site                      rebuild the dashboard data
+pu build                     tests, then the Podman image
+H
+  ;;
+esac

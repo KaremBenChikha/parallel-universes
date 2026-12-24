@@ -1,0 +1,8 @@
+__pycache__/
+runs/
+results/*.log
+results/.world.lock
+site/data/
+viewer/data.js
+engine/target/
+engine/build/

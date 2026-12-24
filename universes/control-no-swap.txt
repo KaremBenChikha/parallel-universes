@@ -1,0 +1,5 @@
+name = Our kind of world, perfect copyists
+change = check: order mistakes switched off
+guess = none
+swap = 0
+control = control-no-swap

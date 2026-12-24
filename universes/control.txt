@@ -1,0 +1,4 @@
+name = Our kind of world
+change = none, this is the control
+guess = none
+law = abelian

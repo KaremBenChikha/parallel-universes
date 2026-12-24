@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f20);--ink:light-dark(#10292b,#eaf3f1);--soft:light-dark(#4b6365,#a9c0be);--line:light-dark(#cfdcda,#2b4748);--a:light-dark(#0d6a6e,#5cc3c0);--o:light-dark(#c4461d,#ff8f66);--pa:light-dark(#d5ecea,#123a3c);--po:light-dark(#fbdccf,#4a2417)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Gill Sans","Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,"Iowan Old Style",Georgia,serif;line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:20px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--a)}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+nav{background:var(--pa)}nav .in{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;min-height:54px}
+nav a{color:var(--ink);text-decoration:none;padding:12px 0}nav a[aria-current]{font-weight:700;border-bottom:3px solid var(--o)}
+main.in{padding-block:28px 60px}section{margin-top:36px}
+.list{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,1.2fr);border-top:2px solid var(--ink)}
+.list>*{padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}.list .h{color:var(--soft);padding-block:8px}.list a{font-weight:700}
+.v{font-weight:700}.v.right{color:var(--a)}.v.wrong{color:var(--o)}
+.hyp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--pa)}.hyp>div{padding:18px 20px}.hyp>div:last-child{background:var(--po)}.hyp p{margin:0;font-size:19px}
+.k{color:var(--soft);margin:0 0 4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+svg{display:block;width:100%}.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 8px}.key b{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:7px}
+.m{display:grid;grid-template-columns:11em minmax(0,1fr) 15em;gap:4px 16px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.t{position:relative;height:20px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}.t i{position:absolute;top:3px;height:14px;background:var(--a)}.t i.up{background:var(--o)}.t i.dim{opacity:.35}
+.num{font-variant-numeric:tabular-nums}
+button,select,input[type=number]{font:500 16px "Alegreya Sans","Gill Sans","Trebuchet MS",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=number]{width:100%}button.go{background:var(--ink);color:var(--bg);min-width:92px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--o)}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.worlds>div{padding:14px 16px 0;background:var(--pa)}.worlds>div+div{background:var(--po)}.worlds.one{grid-template-columns:minmax(0,1fr)}.worlds svg{height:210px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}output{font:700 24px Alegreya,Georgia,serif;min-width:104px;font-variant-numeric:lining-nums tabular-nums}
+ol{list-style:none;margin:0;padding:0;height:300px;overflow:auto}li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:3.2em 1fr;gap:8px}li.accident,li.war,li.collapse{color:var(--o)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}.scroll{overflow-x:auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:760px){.list{grid-template-columns:minmax(0,1fr)}.list .h{display:none}.list>*{border:0;padding:2px 0}.list>*:nth-child(4n){border-bottom:1px solid var(--line);padding-bottom:12px}.list>*:nth-child(4n+1){padding-top:12px}.two,.hyp,.worlds{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:minmax(0,1fr)}.worlds svg{height:180px}}
