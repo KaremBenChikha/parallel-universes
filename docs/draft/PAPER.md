@@ -3,8 +3,8 @@
 Working title: **Change one law: paired simulated worlds with a guess written first**
 
 **Update 2026-12-24, after this draft:** the engine now has a `first_seed` setting and results record the commit of the guess (items 1
-and 7 of section 8 are possible now). Four universes were run that way: see Dry World and Curious World in `docs/UNIVERSES.md`.
-The text below does not include them yet.
+and 7 of section 8 are possible now). Seven universes were run that way: see Dry World and Curious World in `docs/UNIVERSES.md`.
+The text below does not include them yet, except section 5.1.
 
 Status: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
 number and table must be written by a script from `results/*.json`. The tables below were copied from those files on 2026-12-24.
@@ -160,6 +160,27 @@ How to write it up:
   probably makes writing too weak, so no conclusion about writing.
 - **Long Lives:** the large changes (`pop`, `craft`, `accident_deaths`) were not guessed and have no cause-off check yet.
 
+### 5.1 Main example: a wrong guess, a named cause, and a test of the cause
+
+This is now the best example for the paper: every guess was committed before its run, on seeds not used before (10001 to 15000).
+5000 pairs each. Source: `results/dry-world*.json`.
+
+**Table 3. Droughts four times as often** (`drought` 0.025 to 0.1). Guess in every row: `pop down`.
+
+| World | Soil | Control `pop` | With droughts | Difference (95%) | Change | Verdict | Guess commit |
+|---|---|---|---|---|---|---|---|
+| Dry World | live | 156.6 | 171.2 | +14.7 ± 1.5 | +9% | wrong | e5f7cb7 |
+| no raids | live | 146.1 | 157.1 | +11.0 ± 1.3 | +7.5% | wrong | e5f7cb7 |
+| constant soil | 0.5 | 350.0 | 327.8 | -22.2 ± 2.7 | -6.3% | right | 4e4640b |
+| constant soil, no raids | 0.5 | 357.7 | 334.1 | -23.6 ± 2.7 | -6.6% | right | 4e4640b |
+| constant poor soil | 0.35 | 207.4 | 193.1 | -14.3 ± 1.9 | -6.9% | right | 4e4640b |
+
+- **Order of events:** guess, wrong verdict, first explanation (raids) rejected by a check, second explanation (soil) written down, then tested.
+- **Reading:** the sign of the drought effect depends on whether soil can recover. This holds for the model only.
+- **Limits:** constant soil also changes the size of the population, so the worlds are not equal in everything else. The soil rates
+  (+0.01 in plenty, -0.004 otherwise) are assumptions. Vary them before claiming more. The second set reuses the seeds of the first.
+- **To find in the literature:** disturbance or lower harvests that raise a renewable resource and its users later.
+
 **Not evidence, only demonstrations.**
 
 - AI-led pilot: one history of 100 years where an AI model chose for the six leaders. 3 of 6 valleys wrote recipes down
@@ -199,8 +220,8 @@ How to write it up:
 
 | # | Missing | What to do | Must have? |
 |---|---|---|---|
-| 1 | True preregistration | New universes, guess committed before any run, commit hash saved in the result | yes |
-| 2 | Sensitivity analysis | Vary `swap`, `substitute`, `experiment`, `drought`, `script_factor`, `script_cost` one at a time, then together. Accident chances are fixed in the code and need settings | yes |
+| 1 | True preregistration | Done for Dry World and Curious World and their checks. Order World still needs it | yes |
+| 2 | Sensitivity analysis | Vary `swap`, `substitute`, `experiment`, `drought`, `script_factor`, `script_cost` one at a time, then together. Accident chances and soil rates are fixed in the code and need settings | yes |
 | 3 | Multiple comparisons | One main measure per universe, a correction for the others | yes |
 | 4 | Related work | The TO FIND list, read in full | yes |
 | 5 | Model description | Full ODD text | yes |

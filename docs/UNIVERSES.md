@@ -32,8 +32,11 @@ First guesses saved before the run (commit e5f7cb7).
 
 - **Dry World.** Guess: fewer people, more raids. Raids went up (11.6 to 13.7). People went **up** too (156.6 to 171.2), so that
   guess was wrong. Without raids the same happens (146.1 to 157.1), so raids are not the reason.
-  Likely reason, not tested: dry years cut the population for a while and the soil recovers. At year 320 soil is 0.57 with
-  droughts and 0.36 without. Test it with a new switch that keeps soil constant in both worlds.
+  Reason, tested the same day (guesses saved first, commit 4e4640b): dry years cut the population for a while and the soil
+  recovers. With soil held constant in both worlds (`soil = 0.5`), droughts bring **fewer** people: 350.0 to 327.8 (-6%).
+  Same without raids (357.7 to 334.1, -7%) and with poorer soil (`soil = 0.35`, 207.4 to 193.1, -7%). Raids still go up.
+  So the surprise comes from one rule we chose: soil gains 0.01 in a year of plenty (food 10% above need) and loses 0.004 in
+  any other year. Other rates could give another answer. Not tested.
 - **Curious World.** Both guesses right: discoveries 37.7 to 156.2, accident deaths 64.9 to 402.7. The check with no wrong
   materials still shows it (39.5 to 284.3), so failed experiments kill by themselves. Craft knowledge reaches the maximum of 40,
   so the model cannot show how far it would really go.
