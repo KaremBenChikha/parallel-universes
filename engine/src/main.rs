@@ -16,13 +16,13 @@ fn file(dir: &str, name: &str) -> Result<String, String> {
     Ok(format!("{dir}/{name}.txt"))
 }
 
-fn many(s: &Spec, runs: usize, threads: usize) -> Vec<Stats> {
+fn many(s: &Spec, first: u64, runs: usize, threads: usize) -> Vec<Stats> {
     let (next, out) = (AtomicUsize::new(0), Mutex::new(vec![None; runs]));
     std::thread::scope(|sc| for _ in 0..threads {
         sc.spawn(|| loop {
             let i = next.fetch_add(1, Ordering::Relaxed);
             if i >= runs { break }
-            let mut u = Universe::new(s, i as u64 + 1, 1, false);
+            let mut u = Universe::new(s, first + i as u64, 1, false);
             u.play();
             out.lock().unwrap()[i] = Some(u.st);
         });
@@ -93,20 +93,20 @@ fn go(a: &[String]) -> Result<(), String> {
             let (x, pairs, threads) = (load(&file(dir, name)?)?, int(pairs)?, int(threads)?);
             let c = load(&file(dir, &x.control)?)?;
             let t = Instant::now();
-            let (p, r) = (many(&c, pairs, threads), many(&x, pairs, threads));
+            let (p, r) = (many(&c, x.first_seed, pairs, threads), many(&x, x.first_seed, pairs, threads));
             let secs = t.elapsed().as_secs_f64();
             let rs = rows(&p, &r);
             for r in &rs { eprintln!("{:16}{:10.1}{:10.1}{:10.1} +- {:.1}{}", r.key, r.a, r.b, r.d, r.ci, if r.d.abs() > r.ci { "  *" } else { "" }); }
             let pred = arr(x.predict.iter().map(|(m, d)| { let v = verdict(rs.iter().find(|r| r.key == m).unwrap(), d); eprintln!("guess: {m} {d} -> {v}"); arr([q(m), q(d), q(v)]) }));
             let ex = |r: &[Stats]| r.iter().filter(|s| s.extinct.is_some()).count();
             let diff = arr(c.settings().iter().zip(x.settings()).filter(|(a, b)| a.1 != b.1).map(|(a, b)| arr([q(a.0), q(&a.1), q(&b.1)])));
-            let sample = |s: &Spec| { let mut u = Universe::new(s, 1, 1, true); u.play(); history(&u, 1, 1) };
-            println!("{{{},\"control\":{},\"pairs\":{pairs},\"years\":{},\"seconds\":{},\"mb\":{},\"settings\":{},\"diff\":{diff},\"predict\":{pred},\"metrics\":{},\"extinct\":[{},{}],\"series\":[{},{}],\"sample\":[{},{}]}}",
-                head(name, &x), q(&c.name), x.years, n(secs), n(peak_mb()), arr(x.settings().iter().map(|s| arr([q(s.0), q(&s.1)]))),
+            let sample = |s: &Spec| { let mut u = Universe::new(s, x.first_seed, 1, true); u.play(); history(&u, x.first_seed, 1) };
+            println!("{{{},\"control\":{},\"pairs\":{pairs},\"first_seed\":{},\"years\":{},\"seconds\":{},\"mb\":{},\"settings\":{},\"diff\":{diff},\"predict\":{pred},\"metrics\":{},\"extinct\":[{},{}],\"series\":[{},{}],\"sample\":[{},{}]}}",
+                head(name, &x), q(&c.name), x.first_seed, x.years, n(secs), n(peak_mb()), arr(x.settings().iter().map(|s| arr([q(s.0), q(&s.1)]))),
                 arr(rs.iter().map(|r| arr([q(r.key), n(r.a), n(r.b), n(r.d), n(r.ci)]))), ex(&p), ex(&r), mean_series(&p), mean_series(&r), sample(&c), sample(&x));
         }
         ["stats", dir, name, runs, threads] => {
-            let r = many(&load(&file(dir, name)?)?, int(runs)?, int(threads)?);
+            let r = many(&load(&file(dir, name)?)?, 1, int(runs)?, int(threads)?);
             for (k, name) in KEYS.iter().enumerate() { let (m, ci) = mean_ci(&r.iter().map(|s| s.v[k]).collect::<Vec<_>>()); println!("{name} {m} {ci}"); }
         }
         ["world", dir, name, threads, ..] => {
@@ -158,6 +158,15 @@ mod tests {
             (-20.0, 5.0, "down", "right"), (0.5, 1.0, "same", "right"), (20.0, 5.0, "same", "wrong"), (1.0, 9.0, "same", "unclear"), (0.0, 1.0, "up", "wrong")] {
             assert_eq!(verdict(&r(d, ci), dir), want, "{d} {ci} {dir}");
         }
+    }
+    #[test] fn first_seed_moves_the_histories_and_nothing_else() {
+        let s = Spec::parse("years = 60").unwrap();
+        let v = |first, runs| many(&s, first, runs, 2).iter().map(|s| s.v).collect::<Vec<_>>();
+        assert_eq!(v(1, 6)[3..], v(4, 3)[..]);
+        assert_ne!(v(1, 3), v(4, 3));
+        let t = Spec::parse("first_seed = 10001").unwrap();
+        assert_eq!((t.first_seed, t.settings()), (10001, Spec::default().settings()));
+        assert!(Spec::parse("first_seed = 0").is_err());
     }
     #[test] fn names_cannot_leave_the_folder() { assert!(file("/u", "../etc").is_err() && file("/u", "order-world").is_ok()); }
 }

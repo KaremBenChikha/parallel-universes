@@ -75,6 +75,16 @@ impl Pu {
     fn small(&self, args: &[&str]) -> Res<String> {
         self.engine(&format!("pu-{}", std::process::id()), env("PU_CPUS", 4)?, &env("PU_MEM", "2g".to_string())?, false, args)
     }
+    /// When the guess was saved in git: "commit time", or None when the universe or its control was changed since.
+    fn guess_saved(&self, name: &str) -> Option<(String, String)> {
+        let text = fs::read_to_string(self.root.join(format!("universes/{name}.txt"))).ok()?;
+        let control = text.lines().filter_map(|l| l.split('#').next()?.split_once('=')).filter(|p| p.0.trim() == "control").last().map_or("control", |p| p.1.trim());
+        let files = [format!("universes/{name}.txt"), format!("universes/{control}.txt")];
+        let git = |a: &[&str], f: &[String]| Command::new("git").arg("-C").arg(&self.root).args(a).arg("--").args(f).output().ok().filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+        if !git(&["status", "--porcelain", "--ignored"], &files)?.is_empty() { return None }
+        let (c, t) = git(&["log", "-1", "--format=%h %ct"], &files)?.split_once(' ').map(|p| (p.0.to_string(), p.1.to_string()))?;
+        Some((c, t))
+    }
     fn save(&self, json: &str, name: &str) -> Res<()> {
         value::Value::read(json.trim())?;
         site::write(&self.root.join(format!("results/{name}.json")), json)?;
@@ -86,7 +96,11 @@ impl Pu {
     fn run(&self, name: &str, pairs: &str) -> Res<()> {
         number(pairs)?;
         self.check(name)?;
-        self.save(&self.small(&["report", "/universes", name, pairs, &env("PU_CPUS", 4usize)?.to_string()])?, name)
+        let saved = self.guess_saved(name);
+        if saved.is_none() { eprintln!("note: this universe is not committed as it is now, so nothing proves when the guess was written") }
+        let mut d = value::Value::read(self.small(&["report", "/universes", name, pairs, &env("PU_CPUS", 4usize)?.to_string()])?.trim())?;
+        if let Some((commit, time)) = saved { d.put("guess_commit", value::Value::Str(commit)); d.put("guess_time", value::Value::Raw(time)); }
+        self.save(&d.write(), name)
     }
     fn all(&self, pairs: &str) -> Res<()> {
         let mut u: Vec<String> = fs::read_dir(self.root.join("universes")).map_err(|e| e.to_string())?.flatten()
@@ -225,6 +239,21 @@ mod tests {
     #[test] fn unsafe_names_and_seeds_are_refused() {
         let p = Pu { root: "/nowhere".into() };
         assert!(p.mind("../x", "1").is_err() && p.mind("x", "../1").is_err() && p.mind("x", "0").is_err() && p.mind("order-world", "1").is_ok());
+    }
+    #[test] fn a_guess_counts_as_saved_only_when_committed_and_unchanged() {
+        let d = std::env::temp_dir().join(format!("pu-git-{}", std::process::id()));
+        fs::create_dir_all(d.join("universes")).unwrap();
+        let git = |a: &[&str]| assert!(Command::new("git").arg("-C").arg(&d).args(["-c", "user.name=t", "-c", "user.email=t@t"]).args(a).stdout(Stdio::null()).status().unwrap().success());
+        let put = |f: &str, t: &str| fs::write(d.join("universes").join(f), t).unwrap();
+        git(&["init", "-q"]);
+        let p = Pu { root: d.clone() };
+        put("a.txt", "control = c # x\n"); put("c.txt", "name = C\n");
+        assert_eq!(p.guess_saved("a"), None);
+        git(&["add", "."]); git(&["commit", "-qm", "x"]);
+        assert!(p.guess_saved("a").is_some());
+        put("c.txt", "war = off\n");
+        assert_eq!(p.guess_saved("a"), None);
+        fs::remove_dir_all(d).unwrap();
     }
     #[test] fn new_never_overwrites() {
         let d = std::env::temp_dir().join(format!("pu-new-{}", std::process::id()));

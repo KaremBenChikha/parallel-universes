@@ -11,6 +11,8 @@ pub struct Spec {
     pub control: String,
     /// Checkable form of the guess: (metric, "up" | "down" | "same").
     pub predict: Vec<(String, String)>,
+    /// History i of a comparison uses seed first_seed + i - 1, in the control too. Not a law of the world.
+    pub first_seed: u64,
     pub neighbours: usize,
     pub law: Table,
     pub years: u32,
@@ -64,7 +66,7 @@ pub fn is_group(t: &Table) -> bool {
 impl Default for Spec {
     fn default() -> Self {
         Spec {
-            name: "unnamed".into(), change: String::new(), guess: String::new(), control: "control".into(), predict: vec![],
+            name: "unnamed".into(), change: String::new(), guess: String::new(), control: "control".into(), predict: vec![], first_seed: 1,
             neighbours: 5, law: abelian(), years: 1000,
             valleys: 6, founders: 20, land: 40.0, council: 10, swap: 0.03, substitute: 0.004, script_factor: 0.25,
             script_cost: 0.08, experiment: 0.01, lifespan: 1.0, drought: 0.025, writing: true, war: true,
@@ -98,6 +100,7 @@ impl Spec {
                     self.predict.push((m.into(), d.trim().into()));
                 }
             }
+            "first_seed" => self.first_seed = num(k, v, 1.0, 1e12)? as u64,
             "neighbours" => self.neighbours = num(k, v, 1.0, 50.0)? as usize,
             "law" => {
                 self.law = match v {

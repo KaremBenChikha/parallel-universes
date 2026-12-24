@@ -80,7 +80,7 @@ async function universe(f) {
 ${ms.map(m => { const p = pct(m), w = Math.min(50, Math.abs(p) / 2), dim = Math.abs(m[3]) <= m[4] || Math.abs(p) < 5; return `<div class="m"><div>${LABEL[m[0]]}</div><div class="t"><i class="${p > 0 ? 'up' : ''} ${dim ? 'dim' : ''}" style="width:${w}%;${p > 0 ? 'left:50%' : `right:50%`}"></i></div><div class="num">${num(m[1])} to ${num(m[2])}${m[1] ? ` (${p > 0 ? '+' : ''}${p.toFixed(0)}%)` : ''}</div></div>`; }).join('')}</section>
 <section><h2>Over time, average of all histories</h2>${key(d.control, d.name)}<div class="two" id="ch"></div></section>
 <section><h2>Playback of history 1</h2><p>One pair out of ${d.pairs.toLocaleString('en-CA')}. It can go against the average.</p><div id="pl"></div></section>
-<section><h2>All settings</h2><div class="scroll"><table>${d.settings.map(s => `<tr><th scope="row">${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></div><p class="k">Run ${day(d.made)}: ${num(d.seconds)} s, ${num(d.mb)} MB.</p></section>`;
+<section><h2>All settings</h2><div class="scroll"><table>${d.settings.map(s => `<tr><th scope="row">${esc(s[0])}</th><td>${esc(s[1])}</td></tr>`).join('')}</table></div><p class="k">Run ${day(d.made)}: ${num(d.seconds)} s, ${num(d.mb)} MB. Seeds ${d.first_seed || 1} to ${(d.first_seed || 1) + d.pairs - 1}. ${d.guess_commit ? `Guess saved ${new Date(d.guess_time * 1000).toLocaleString('en-CA')}, before the run (commit ${esc(d.guess_commit)}).` : 'No proof of when the guess was written.'}</p></section>`;
   const a = charts('ch', [{color: 'a', series: d.series[0]}, {color: 'o', series: d.series[1]}]), b = player($('pl'), [{name: d.control, color: 'a', h: d.sample[0]}, {name: d.name, color: 'o', h: d.sample[1]}]);
   return () => { a(); b(); };
 }
