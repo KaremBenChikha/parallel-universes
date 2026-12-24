@@ -63,6 +63,7 @@ have 6 materials and equal blind luck, so only order differs.
 | Curious World, no wrong materials (check) * | still more accident deaths | right | accident deaths 39.5 to 284.3 |
 
 \* Real predictions: the guess was pushed (commit e5f7cb7) before the run, on seeds 10001 to 15000 that nobody had looked at.
+The constant soil check came later: guess pushed in commit 4e4640b before its run, on the same seeds.
 The others got their checkable guess after earlier results had been seen.
 
 ## Limits of the method
