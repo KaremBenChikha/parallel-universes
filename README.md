@@ -13,7 +13,8 @@ while the stock of knowledge hardly changes. The model is a toy: this says nothi
 | `docs/order-of-steps.pdf`, `paper/` | the paper and its source; `paper/auto/` is written by `./pu paper` from `results/` |
 | [docs/MODEL.md](docs/MODEL.md) | the full model, detailed enough to rebuild it |
 | [docs/SENSITIVITY.md](docs/SENSITIVITY.md) | which results survive when the chosen numbers change |
-| [docs/WRITER.md](docs/WRITER.md) | how to write your own universe |
+| [docs/TUTORIAL.md](docs/TUTORIAL.md) | **start here**: test your own "what if", step by step |
+| [docs/WRITER.md](docs/WRITER.md) | all the settings you can change |
 | [docs/UNIVERSES.md](docs/UNIVERSES.md), [docs/NOTES.md](docs/NOTES.md) | working notes: every universe, wrong guesses included, and the literature search |
 | `universes/` | one text file per universe, `.sweep` files are test plans |
 | `results/` | one JSON file per run |
@@ -42,6 +43,8 @@ Your own question:
 git add universes/my-idea.txt && git commit -m "My guess"   # so the result can record that the guess came first
 ./pu run my-idea
 ```
+
+Step by step, with a real example: [docs/TUTORIAL.md](docs/TUTORIAL.md).
 
 To see the dashboard: `./pu site`, then `python3 -m http.server -d site`.
 
