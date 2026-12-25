@@ -4,6 +4,7 @@
 #[path = "../../json.rs"]
 mod json;
 mod lead;
+mod paper;
 mod site;
 mod value;
 use std::fs::{self, File, OpenOptions};
@@ -24,6 +25,7 @@ pu ask NAME SEED             what the six leaders see now
 pu answer NAME SEED LINE     their decisions: year TAB Aru=teach: reason TAB Benn=...
 pu lead NAME SEED [--model haiku] [--max-calls 100]   Claude plays the leaders (needs `claude auth login`)
 pu site                      rebuild the dashboard data
+pu paper                     every number, table and figure of the paper, from results/
 pu service install|remove    the dashboard's web server, as your own user service
 pu build                     tests, then the Podman image and this command";
 
@@ -244,6 +246,7 @@ impl Pu {
                 lead::play(self, name, seed, model, max.parse().map_err(|_| HELP)?)
             }
             ["site"] => self.site(),
+            ["paper"] => { println!("{}", paper::build(&self.root)?); Ok(()) }
             ["service", "install"] => self.service(true),
             ["service", "remove"] => self.service(false),
             [] | ["help"] => { println!("{HELP}"); Ok(()) }

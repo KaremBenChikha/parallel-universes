@@ -1,0 +1,229 @@
+% Numbers, tables and figure data come from auto/, written by `pu paper`. Build: tectonic main.tex
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=2cm,columnsep=0.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,microtype,xcolor,pgfplots,natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage[font=small,labelfont=bf]{caption}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{222222}\definecolor{mid}{HTML}{777777}
+\definecolor{main}{HTML}{117733}\definecolor{other}{HTML}{332288}
+\pgfplotsset{paper/.style={
+  axis lines=left, axis line style={ink,-}, tick align=outside, tick style={ink},
+  ymajorgrids, grid style={mid!25,line width=0.3pt},
+  label style={font=\sffamily\fontsize{8}{9}\selectfont}, tick label style={font=\sffamily\fontsize{7}{8}\selectfont},
+  legend style={draw=none,fill=none,font=\sffamily\fontsize{7}{8}\selectfont,cells={anchor=west}}}}
+\setlength{\emergencystretch}{1.5em}
+\makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother
+\input{auto/numbers}
+\input{auto/figures}
+\title{When the order of steps matters, copying mistakes kill more:\\ a paired simulation experiment}
+\author{Karem BenChikha\\ \small Montreal, Canada}
+\date{Draft, 24 December 2026. Not peer reviewed.}
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}
+\maketitle
+\begin{abstract}
+\noindent
+Much practical knowledge is a list of steps, and in some crafts the order of the steps matters. Models of how knowledge is copied from person to person
+usually let a copy lose or replace a step, but not swap two. We ask what swapping does. In a simulated society, recipes work when their materials join to
+the right result under a fixed table. We compare a world where joining ignores order with worlds where it does not, while the chance that a blind try works stays the
+same. Copying sometimes swaps two materials. When order matters for half of the pairs, deaths from accidents rise from \DeathsControl{} to \DeathsOrder{} per
+1000-year history ($+\DeathsPct\%$, 5000 paired histories). Over 24 other tables, deaths rise at each step with the number of pairs that depend on order. The rise disappears when copying cannot
+swap, and it holds in all 77 variants of the numbers we chose. Lost knowledge hardly changes ($+\LossesPct\%$). The effect needs a society that can build up dangerous knowledge: when children copy a random adult and there are no books, accidents nearly vanish in both worlds. Guesses were saved before the reported runs. The direction of
+the effect is expected by design; the model adds its size, its shape, and the finding that the damage shows up in deaths and not in lost knowledge. These are statements about a
+model, not about real societies.
+\end{abstract}
+\vspace{1em}
+\end{@twocolumnfalse}]
+
+\section{Introduction}
+
+In August 2020 a mixture exploded in a university laboratory and glass cut a researcher. Acid had been dripped onto dry solids. Papers found after the accident
+indicated that the other order, solids into acid, lowers the risk \citep{uvic2020}. Another laboratory, after a near miss caused by a wrong acid, reminds
+its members to add the peroxide to the acid and not the reverse \citep{akron2017}. Neither report says that a recipe was copied wrongly. They show something simpler: the same
+ingredients in another order can be a different, dangerous thing.
+
+Knowledge of this kind passes from person to person, and copies contain errors. How such errors shape what a society knows has been studied with models for a long time.
+In the model of \citet{henrich2004}, imperfect copying lets small populations lose skills. \citet{mesoudi2008} let agents learn recipes of many actions, whole or in parts; an error means that an action
+is not learned. \citet{miu2020} give recipes in which a step depends on the steps before it; an error replaces a step. \citet{scanlon2019} study copying errors in knots made of parts in sequence.
+In an experiment, people passed on sorting algorithms, and complex ones survived when learners could choose whom to learn from \citep{thompson2022}. Other work counts combinations of items without
+regard to order \citep{yaman2025}.
+
+\citet{charbonneau2015} names changing the order of actions as one of the ways in which a recipe can vary, next to adding, removing and replacing actions, and leaves simulating such processes to later work.
+We take up that one case and look at harm. Our question is: \emph{if copying sometimes swaps two steps, what changes in a society when the order of steps matters?}
+
+We found no earlier model that compares a world where order matters with one where it does not, at equal chance of success for a blind try. Our search was not systematic,
+so this means only that we did not find one.
+
+\section{Model}
+
+The model is a toy. All its rates are assumptions and none is measured. The full description follows the ODD protocol \citep{grimm2020} and is supplied with the code. Here we give what is needed to read the results.
+
+\paragraph{Society.} Six valleys start with 20 people each and live for 1000 years in steps of one year. People age, have children, and die of age, hunger, raids and accidents. Every ten years the leader of each valley picks one
+action, such as teaching, trading, raiding, or starting to write.
+
+\paragraph{Recipes.} There are four crafts (food, healing, shelter, power) with up to ten recipes each, learned in order. A recipe is four materials $(a,b,c,d)$. It works when $a\cdot b$ and $c\cdot d$ give its two target materials,
+where the dot is a $6\times6$ table: the \emph{law} of the world.
+
+\paragraph{Copying.} At age 12 a child copies each craft from the best of four adults it meets (ten if the valley teaches). In each pair of materials, the two change places with chance 3\%, and one material is replaced at random with
+chance 0.4\%. In a valley that writes, both chances are four times smaller, writing costs some of the harvest, and a book keeps the best known recipes of each craft.
+
+\paragraph{Accidents.} Power is the dangerous craft. A person who carries at least three power recipes, one of which does not work, can cause an accident that kills people of the valley. So can a failed experiment by a person with
+power level three or more. A person may also repair a recipe by swapping a pair back, or give it up.
+
+\paragraph{The law.} In the control world the law is addition modulo 6, so $a\cdot b=b\cdot a$ always. In \emph{Order World} it is the smallest group in which order matters: the six ways to rearrange three things. There, 18 of the 36
+pairs depend on order. In both tables each result comes from exactly 6 of the 36 pairs, so a blind recipe works with chance 1/36 in both worlds. Only the role of order differs. We also use 24 random tables in which 0, 6, 12, 18, 24 or 30 pairs
+depend on order, four tables for each number. Each row and column of these tables holds all six materials once, so blind chance and the harm of one wrong material are the same everywhere.
+
+\section{Method}
+
+\paragraph{Paired histories.} History $i$ of the control and of the changed world start from the same seed: same founders, same targets. For each pair we take the difference, and report the mean with a 95\% interval, $1.96$ standard errors on each side.
+After their first difference the two histories no longer draw matching random numbers \citep[see][]{klein2024}. The interval stays valid, because pairs are independent of each other, but pairing may gain little precision.
+
+\paragraph{Guess first.} Each comparison carries a guess: a measure and a direction (up, down, or same). The guess for every run reported here was committed to version control before the run, on seeds not used before.
+
+\paragraph{Verdict.} With thousands of pairs, almost any difference is clear of chance. We therefore also ask for a size. ``Up'' is \emph{right} if the interval is above zero and the difference is at least 5\% of the control; if it is smaller, the verdict is
+\emph{too small to matter}. ``Same'' is right if the whole interval lies within 5\% of zero. Otherwise a guess is \emph{wrong} or \emph{unclear}. The 5\% is our choice; Section~\ref{sec:robust} varies it.
+
+\paragraph{Switching the cause off.} If swapped copies cause the effect, it must vanish when copying cannot swap. We run the same comparison with the chance of a swap set to zero in both worlds.
+
+\paragraph{What we knew.} This is the second round. In an exploratory first round we had guessed that Order World would lose more knowledge. It hardly did, and the rise in accident deaths was a surprise. We then added books to the model, because
+writing had stored nothing, and repeated everything on new seeds. The results below therefore confirm effects that we had already seen. Only the test in Section~\ref{sec:anybody} was new to us when we made the guess.
+
+\section{Results}
+
+\subsection{Deaths rise, lost knowledge does not}
+
+\begin{table*}[t]
+\centering\small
+\caption{Order World against its control: means per 1000-year history and differences with 95\% intervals, 5000 pairs. The last column is the same comparison when copying cannot swap. Two of the twelve measures, the number of inhabited valleys and the number that began to write, are left out.}
+\label{tab:measures}
+\begin{tabular}{lrrrr}
+\toprule
+Measure & Control & Order World & Difference & Difference without swaps\\
+\midrule
+\tabin{auto/measures}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In Order World accidents kill \DeathsOrder{} people per history, against \DeathsControl{} in the control (Table~\ref{tab:measures}). We count a \emph{loss} each time the level of a craft in a valley falls, that is, when its last adult with that level is gone. Losses rise by only \LossesPct\%, which our rule calls too small to matter. Population hardly moves.
+Without swaps the gap in accident deaths is \NoFlipDiff, inside the 5\% limit, as guessed. The cause is therefore the swap, not some other property of the new table.
+
+A likely reason why knowledge survives is that a loss needs the last able adult of a valley to disappear, and one bad copy does not remove the good ones. But one bad copy in the wrong hands is enough for an accident. We did not test this reading separately.
+
+\subsection{More order, more deaths}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[paper,width=8.5cm,height=6.4cm,xlabel={Pairs of materials that depend on order (of 36)},ylabel={Accident deaths per history},
+ xmin=-2,xmax=32.5,ymin=0,ymax=235,xtick={0,6,12,18,24,30},legend pos=north west]
+\addplot[main,line width=1.2pt,forget plot] coordinates {\StepMeans};
+\addplot[only marks,mark=*,mark size=1.6pt,main] coordinates {\StepDots}; \addlegendentry{one table, copies can swap (line: mean)}
+\addplot[only marks,mark=square,mark size=1.8pt,other,line width=0.7pt] coordinates {\StepNoFlipDots}; \addlegendentry{one table, copies cannot swap}
+\addplot[mid,dashed,line width=0.7pt] coordinates {(-2,\StepsControl) (32.5,\StepsControl)}; \addlegendentry{control world}
+\end{axis}
+\end{tikzpicture}
+\caption{Accident deaths in 24 worlds with different tables, 2000 pairs of histories each. Points of one group are spread sideways to keep them apart.}
+\label{fig:steps}
+\end{figure}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Accident deaths by number of pairs that depend on order (four tables per row, 2000 pairs of histories each). ``Right'' counts the tables where the guess ``up'' was right.}
+\label{tab:steps}
+\begin{tabular}{@{}lrrcrc@{}}
+\toprule
+Pairs & Control & Mean & Range & \% & Right\\
+\midrule
+\tabin{auto/steps}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Deaths rise at every step, from \StepZero{} when no pair depends on order to \StepThirty{} when 30 do (Figure~\ref{fig:steps}, Table~\ref{tab:steps}). The ranges of neighbouring steps never overlap. So the result does not hang on the special table of Order World,
+which gives \OwnLaw{} here, between the tables with 12 and with 24 pairs. The first six pairs add about \FirstStep{} deaths and the last six about \LastStep. We did not look for the reason of this bend. With 30 pairs but no swaps, deaths are back at \StepNoFlip.
+
+\subsection{Other numbers, other limits}\label{sec:robust}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[paper,name=a,width=8.7cm,height=5.4cm,xlabel={18 numbers changed one at a time (37 variants, sorted)},ylabel={Change in accident deaths (\%)},xmin=0,xmax=38,ymin=0,ymax=320,xtick=\empty]
+\addplot[only marks,mark=*,mark size=1.2pt,main,error bars/.cd,y dir=both,y explicit,error mark=none] coordinates {\SweepOne};
+\end{axis}
+\begin{axis}[paper,at={(a.south east)},anchor=south west,xshift=0.9cm,width=8.7cm,height=5.4cm,xlabel={All 18 changed at once, at random (40 variants, sorted)},xmin=0,xmax=41,ymin=0,ymax=320,xtick=\empty]
+\addplot[only marks,mark=*,mark size=1.2pt,main,error bars/.cd,y dir=both,y explicit,error mark=none] coordinates {\SweepRnd};
+\end{axis}
+\end{tikzpicture}
+\caption{Order World against its control in 77 variants of the model, 1000 pairs each, with 95\% intervals. Each variant has its own control. Zero would mean no effect.}
+\label{fig:sweep}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Verdicts under other limits. ``Strict'' widens every interval to $\StrictZ$ standard errors, a Bonferroni correction for all \Guesses{} judged guesses of the second round. The last three columns count verdicts ``right'' for the guess ``up''. In the last column the
+effect should be absent, so none should be right.}
+\label{tab:floors}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llllllll@{}}
+\toprule
+& Least & Deaths & No swaps: & Losses & 77 & 20 tables & 8 without\\
+Interval & size & up & same & up & variants & with order & order or swaps\\
+\midrule
+\tabin{auto/floors}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+We changed 18 of the chosen numbers, first one at a time to a lower and a higher value, then all at once in 40 random mixes, as \citet{tenbroeke2016} advise to begin with simple changes. The guess was right in all 77 variants (Figure~\ref{fig:sweep}). The increase ran from $\SweepOneLo\%$ to $\SweepOneHi\%$ one at a time and from $\SweepRndLo\%$ to $\SweepRndHi\%$ in the mixes. It grows with the chance of a swap:
+$+\HalfFlip\%$ when that chance is halved and $+\DoubleFlip\%$ when it is doubled.
+
+Table~\ref{tab:floors} repeats the verdicts with a smaller and a larger least size, and with intervals wide enough to correct for all guesses we judged. The rise in deaths passes every combination, in the main run, in all variants and for every table with order. The weaker statement is the one about no effect: without swaps we can say that the gap is within 5\% of zero at the usual 95\%, but not that it is within 2\%, and at the strict limit the 5\% statement becomes unclear too. It would take more histories to rule out an effect that small.
+
+\subsection{Copying from anybody}\label{sec:anybody}
+
+\begin{table*}[t]
+\centering\small
+\caption{Accident deaths when a child copies from the best adult it meets, or from one random adult of the valley. Both worlds use the same rule. 5000 pairs.}
+\label{tab:copying}
+\begin{tabular}{lrrrrl}
+\toprule
+Who is copied & Control & Order World & Difference & \% & Guess ``up''\\
+\midrule
+\tabin{auto/copying}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\citet{vaesen2016} object to models in which everybody learns from the best person around: they find no evidence that ancient people did so, and the results of such models depend on it. Our children pick the best of a few adults, so the objection reaches us. We
+added a switch that makes each child copy all crafts from one adult drawn at random, and again saved the guess first: ``up'' in every row of Table~\ref{tab:copying}.
+
+That guess was too bold. With random teachers but with books, deaths still rise, by \AnyPct\%, from a much lower level. Take away the books or writing as well, and there is almost nothing left to compare: fewer than one death per history in both worlds. Without good teachers and
+without books, crafts stay at a low level, and an accident needs a person with at least three power recipes. The last guess is unclear, and the one before it, right at 95\%, does not pass the strict limit either. So the effect has a condition: \emph{it needs a society that can build up knowledge far enough to be
+dangerous.} Learning from the best is one way to get there, and books are another.
+
+\section{Limits}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{The direction is built in.} A swap can do harm only where order matters. Nobody needs a simulation to see that. What the model adds is how large the effect is next to everything else that happens, how it bends, how little it depends on our numbers, and where it does not show.
+\item \textbf{A toy.} The model was not fitted to data and not compared with any. Section~\ref{sec:robust} varies 18 numbers, but not the scores of the leaders, the death rates by age, or the benefits of the crafts. Only one craft is dangerous.
+\item \textbf{Joining two materials} is a very small picture of order. Real procedures have long sequences, and people often notice a wrong order before harm is done.
+\item \textbf{Same makers.} An AI model wrote most of the program. A second program, written by another instance of the same AI from the written description alone, gave averages that agree with ours: none of 44 comparisons differed by more than chance at 95\%. That tests the description. It is not an independent check by other people.
+\item \textbf{One table of results, many looks.} The comparisons with 5000 pairs share their control histories, so they are not independent of each other.
+\end{itemize}
+
+\section{Conclusion}
+
+In this model, the same rate of copying mistakes becomes far more deadly when order matters, and more so the more pairs depend on it, while the stock of knowledge looks almost untouched. This holds once a society knows enough to be dangerous. Someone who counted only what the society knows would miss the damage. Whether
+anything similar holds for real crafts is a question for data. Records of accidents that separate ``wrong thing'' from ``right things, wrong order'' would be a place to start.
+
+\section*{Use of AI, code and data}
+
+The program, the runs, the literature search and this text were made with Claude, an AI model by Anthropic, under the direction of the author. Every number, table and figure is written by a program from the stored result files. The engine is written in Rust without outside
+libraries, and a seed always gives the same history. Code, results, the full model description and the dated guesses are in one repository. [Address to be added if and when it is made public.]
+
+{\small\bibliographystyle{plainnat}\bibliography{refs}}
+\end{document}

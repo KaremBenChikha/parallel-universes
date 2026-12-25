@@ -4,7 +4,9 @@ Working title: **Change one law: paired simulated worlds with a guess written fi
 
 **Second round, 2026-12-24:** the model got books and every number below was measured again, on fresh seeds, with guesses pushed first (commit 9b070e4). The first round is kept in git tag `model-1`.
 
-Status: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
+**The short paper is written: [paper/main.pdf](../../paper/main.pdf)** (2026-12-24). Every number in it comes from `./pu paper`. This page stays as the long working notes.
+
+Status of these notes: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
 number and table must be written by a script from `results/*.json`. The tables of section 5 were made by script from those files, but the script is not in the repository yet.
 
 ## Abstract (draft)
@@ -57,8 +59,8 @@ below, not on a systematic review. "We found none" is not "there is none".
 | Yaman, Tian, Lindström (2026), [PNAS, arXiv:2510.12837](https://arxiv.org/abs/2510.12837) | People and agents combine items | Counts combinations ignoring order | part |
 | Derex, Boyd (2015), [The foundations of the human cultural niche](https://www.nature.com/articles/ncomms9398) | Well-known tool-building game | A 2024 methods paper is reported to say item order has no effect | search excerpt only |
 | Mesoudi, O'Brien (2008), The learning and transmission of hierarchical cultural recipes, Biological Theory 3, 63-72 | Agents learn 5 recipes of 25 actions, whole, in subunits or one by one. Finding: subunits win when learning has error and cost and subunits repeat | **Not our idea, but the closest ancestor; cite it early.** An error there means an action is not learned (and may cost the subunit or recipe learned so far); two actions never swap places, and no world where order matters is compared with one where it does not. Success is fitness; no accidents. A recipe with one wrong action is worth nothing, as in ours | full text, from the author's site |
-| Charbonneau (2015), All innovations are equal, but some more than others, Biological Theory 10, 322-335 | How recipes can be modified | **Must be read:** may discuss changing the order of steps | search excerpt only |
-| Thompson et al. (2022), [Science 376](https://doi.org/10.1126/science.abn0915) | People pass on algorithms | To read | title only |
+| Charbonneau (2015), All innovations are equal, but some more than others, Biological Theory 10, 322-335 | How recipes can be modified. **Names altering the order of actions as one kind of change** | No model and no harm; says simulating such processes is for later work. So the idea of an order change is not ours: cite it as the start | key sections, from the author's site |
+| Thompson et al. (2022), [Science 376](https://doi.org/10.1126/science.abn0915) | People pass on sorting algorithms; complex ones survive only when learners choose whom to learn from | No world without order, no harm | main text |
 
 **A good opening for the introduction:** at least one recent study of this kind ignores order by design, while many real techniques depend on it.
 
@@ -91,12 +93,12 @@ What we did not find: one named law changed in an invented society, with the for
 paragraph of future work, not for the main claim.
 
 **The population size debate.** Vaesen et al. (2016, PNAS) argue that models like Henrich's give a link between population and complexity only under
-narrow conditions; Henrich et al. replied the same year. We also copy from the best of a few adults, so reviewers will ask. Read both (search excerpts only so far).
+narrow conditions; Henrich et al. replied the same year. Read: Vaesen et al. (key sections). They find no evidence that ancient people copied the best person around. Tested here with `best = off` ([SENSITIVITY.md](../SENSITIVITY.md), Copy Anybody). Henrich's reply: not read.
 
 Still to search:
 
 - Harm or death caused by copying errors in a model: one search, nothing found, search again
-- Chemistry, cooking and craft studies where the order of steps causes accidents: TO FIND
+- Order of steps in real accidents: found two university safety notes, [Victoria 2020](https://www.uvic.ca/ohse/_assets/docs/lab-safety-folder/lab-safety-alert-chemical-explosion.pdf) (acid onto solids, explosion) and [Akron 2017](https://uakron.edu/polymer/documents/LessonsLearned-1117-2.pdf) (wrong acid; lesson names the order). Neither is a copying error
 - Multiple comparisons in simulation studies: TO FIND
 - Validation of agent-based models, pattern-oriented modelling: TO FIND
 - AI models as agents: known biases and repeatability: TO FIND
@@ -307,16 +309,16 @@ lies between steps 12 and 24; without flips, no law at 30 gets "right". The laws
 |---|---|---|---|
 | 1 | True preregistration | Done for Dry World, Curious World, and the accident result of Order World (section 5.2) | done |
 | 2 | Sensitivity analysis | Done for 18 numbers, one at a time and together (section 5.2). Still open: leader scores, death rates, craft bonuses | mostly done |
-| 3 | Multiple comparisons | One main measure per universe, a correction for the others | yes |
+| 3 | Multiple comparisons | Done: Bonferroni over all 207 judged guesses (`./pu paper`) | done |
 | 4 | Related work | First check done (section 2.1). Read the works marked there, in full | yes |
 | 5 | Model description | Done, and tested by a rebuild ([MODEL.md](MODEL.md)). Still open: a rebuild by an independent person | done |
 | 6 | Model validation | Compare with at least one known pattern (for example population size and skill loss), or say clearly that it is a toy model | yes |
 | 7 | New seeds | All results repeated on fresh seeds (section 5) | done |
 | 8 | Fix writing | Done: books, tests, everything repeated on fresh seeds (section 5) | done |
-| 9 | Other floors | Repeat the verdicts at 2% and 10% | yes |
+| 9 | Other floors | Done at 2%, 5% and 10%. Order World passes all; "no flips: same" fails at 2% and, with the strict interval, at 5% | done |
 | 10 | More law tables | Done: 24 laws in six steps (section 5.3) | done |
 | 11 | AI-led histories | Only one exists. Many seeds, a rule-led control, hints removed, or leave it out | only if AI stays in the paper |
-| 12 | Figures and tables by script | As the research workflow requires | yes |
+| 12 | Figures and tables by script | Done: `./pu paper` writes `paper/auto/` | done |
 
 **Honest view.** Today this is a good tutorial and a tool note. Items 1, 2, 4 and 7 decide if it can be a paper. A natural main claim, if
 item 10 works, is: "in this model, harm from copying errors grows with how much order matters". Item 10 now works (section 5.3).

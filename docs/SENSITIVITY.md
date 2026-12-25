@@ -168,3 +168,18 @@ test was stopped by the heat guard before it saved anything, and was run again u
 a little and which did not help measurably.
 
 **Fix, done the same day:** books (MODEL.md, 7.13).
+
+## Copy Anybody: does the result need children who copy the best?
+
+Vaesen et al. (2016) object to models where everybody learns from the best person around. Switch `best = off`: one random adult for all crafts. 5000 pairs per row, seeds 90001 to 95000,
+guess committed first (e3a4fc9). Source: `results/sweeps/copy-anybody.json`. Measure: accident deaths, Order World against its control.
+
+| Both worlds | Control | Order World | Difference | Verdict |
+|---|---|---|---|---|
+| children copy the best they meet | 72.65 | 165.38 | +92.73 ± 3.54 | right |
+| one random adult | 21.82 | 35.39 | +13.57 ± 1.36 | right |
+| one random adult, no books | 0.48 | 0.63 | +0.15 ± 0.12 | right (unclear with the strict interval) |
+| one random adult, no writing | 0.71 | 0.72 | +0.02 ± 0.15 | unclear |
+
+**Guess:** "right" in every row. Wrong for the last. **Reason:** knowledge does not build up. In 200 control histories (seeds from 1, a side check without a guess) the mean craft level falls from 25.2 to 16.5 with
+random adults, and to 4.9 without books or 4.8 without writing. Nobody knows enough power to be dangerous. **So the main result has a condition:** a society that can build up knowledge, by good teachers or by books.
