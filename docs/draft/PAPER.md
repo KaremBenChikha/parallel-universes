@@ -76,6 +76,20 @@ below, not on a systematic review. "We found none" is not "there is none".
 So the honest claim for the tool is "a small, open combination of known practices for agent-based models". Lorig's 2019 book,
 *Hypothesis-Driven Simulation Studies*, could not be opened and must be read before even that claim.
 
+**Considered and dropped as the main paper: testing whether AI (or people) can predict what changing one law does (searched 2026-12-24).** The broad idea is taken. Read through
+helper reports, not by us in full:
+
+| Work | What it already does |
+|---|---|
+| Li et al. (October 2026), CivWorldBench, [arXiv:2610.16450](https://arxiv.org/abs/2610.16450) | 475 Freeciv worlds, 11 AI models. Scores the predicted sign and size of the effect of an edit against paired runs. A second set of worlds uses other rulesets. For size, no model beats "no effect" in the main setting |
+| Lee et al. (November 2026), ForecastBench-Sim, [arXiv:2611.35160](https://arxiv.org/abs/2611.35160) | 24 AI models, 3 simulators, 1000 replays per snapshot, one of them an agent-based disease model with vaccination. Names hidden simulator rules as future work |
+| Lee et al. (June 2026), first version, [arXiv:2606.18686](https://arxiv.org/abs/2606.18686) | Freeciv only, two pilot interventions, 10 human forecasters |
+| Zhang (June 2026), [arXiv:2607.00276](https://arxiv.org/abs/2607.00276) | Physics questions in worlds with other laws, answers by formula, not by simulation |
+| IARPA FOCUS (2017), [program page](https://www.iarpa.gov/research-programs/focus) | Hundreds of people predicted outcomes in complex simulations, to study counterfactual forecasts. Accuracy results not found |
+
+What we did not find: one named law changed in an invented society, with the forecaster also asked *why*, and the why checked by switching the cause off. That is a small gap, good for a
+paragraph of future work, not for the main claim.
+
 **The population size debate.** Vaesen et al. (2016, PNAS) argue that models like Henrich's give a link between population and complexity only under
 narrow conditions; Henrich et al. replied the same year. We also copy from the best of a few adults, so reviewers will ask. Read both (search excerpts only so far).
 
