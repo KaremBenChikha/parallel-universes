@@ -44,4 +44,4 @@ First guesses saved before the run (commit e5f7cb7).
 ## Second round, with books (5000 pairs, seeds 50001 to 55000, 2026-12-24)
 
 The sections above are the first round (git tag `model-1`). Then valleys that write got books, and every universe was run again.
-Current numbers: README, and section 5 of `docs/draft/PAPER.md`.
+Current numbers: README, and section 5 of [NOTES.md](NOTES.md).

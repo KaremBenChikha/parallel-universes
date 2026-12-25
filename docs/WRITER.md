@@ -1,6 +1,6 @@
 # Universe writer
 
-A universe is one text file in `universes/`. The writer (Karem, or Claude in a normal session) turns an idea into
+A universe is one text file in `universes/`. The writer (you, or an AI assistant) turns an idea into
 that file. The engine refuses anything it does not simulate, so a writer cannot invent a rule that has no effect.
 
 ## Steps

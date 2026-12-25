@@ -5,3 +5,5 @@ results/.world.lock
 site/data/
 engine/target/
 engine/build/
+paper/main.pdf
+__pycache__/

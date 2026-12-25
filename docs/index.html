@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When the order of steps matters, copying mistakes kill more</title>
+<meta name="description" content="A simulated society, one changed law, and 5000 pairs of histories: what happens when a copied recipe has its steps swapped.">
+<meta property="og:title" content="When the order of steps matters, copying mistakes kill more">
+<meta property="og:description" content="A simulated society, one changed law, and 5000 pairs of 1000-year histories.">
+<meta property="og:type" content="article">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#222;--soft:#5c6266;--line:#dfe3e5;--order:#117733;--none:#5b4bc4}
+@media(prefers-color-scheme:dark){:root{--bg:#15181a;--ink:#e9ecee;--soft:#a3abb0;--line:#33393d;--order:#2f9e63;--none:#8677e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Helvetica,Arial,sans-serif}
+main{max-width:43rem;margin:0 auto;padding:3.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.8rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.3;margin:3rem 0 .6rem}
+p{margin:0 0 1rem}a{color:inherit;text-decoration-color:var(--order);text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--order);outline-offset:3px}
+.by,figcaption,.note{color:var(--soft);font-size:.9rem}
+.links a{display:inline-block;margin:0 1.25rem .4rem 0;font-weight:600}
+.pair{border-collapse:collapse;width:100%;margin:1.5rem 0}
+th,td{text-align:right;padding:.55rem 0 .55rem .75rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0;font-weight:400}
+thead th{font-size:.85rem;color:var(--soft);font-weight:400}.big td{font-size:1.35rem}
+figure{margin:2rem 0;position:relative}svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--soft);font:13px Helvetica,Arial,sans-serif}svg .lab{fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;font-size:.9rem;margin-bottom:.75rem}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:.45rem;border-radius:50%;background:var(--order)}
+.key .n::before{background:none;border:2px solid var(--none);border-radius:0}
+.key .c::before{height:0;width:18px;border-radius:0;background:none;border-top:2px dashed var(--soft);vertical-align:middle}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.85rem;line-height:1.35;padding:.4rem .6rem;border-radius:4px;transform:translate(-50%,-125%);white-space:nowrap;opacity:0}
+details{margin:.5rem 0 1rem}summary{cursor:pointer;font-size:.9rem}
+@media(max-width:480px){body{font-size:17px}svg text{font-size:20px}.big td{font-size:1.1rem}}
+</style>
+</head>
+<body><main>
+<h1>When the order of steps matters, copying mistakes kill more</h1>
+<p>Recipes pass from person to person, and copies contain mistakes. I built a small simulated society to see what happens when a mistake swaps two steps, first in a world where the order does not matter, then in one where it does.</p>
+<p class="by">Karem BenChikha, December 2026. Not peer reviewed.</p>
+<p class="links"><a href="order-of-steps.pdf">Read the paper (PDF, 5 pages)</a><a href="https://github.com/KaremBenChikha/parallel-universes">See the code and data</a></p>
+
+<h2>Deaths more than double. Knowledge looks fine.</h2>
+<table class="pair">
+<thead><tr><th scope="col">Average per 1000-year history</th><th scope="col">Order does not matter</th><th scope="col">Order matters</th></tr></thead>
+<tbody class="big"><tr><th scope="row">Deaths from accidents</th><td>73.2</td><td>164.1</td></tr>
+<tr><th scope="row">Times a valley loses knowledge</th><td>43.0</td><td>43.8</td></tr></tbody></table>
+<p>Both worlds have the same people, the same rate of copying mistakes, and the same luck for a blind try. If you only counted what the society knows, you would miss the harm.</p>
+
+<h2>The more often order matters, the more people die</h2>
+<figure>
+<div class="key"><span>One world, copies can swap steps</span><span class="n">One world, copies cannot swap</span><span class="c">Normal world</span></div>
+<svg id="chart" viewBox="0 0 680 380" role="group" aria-label="Deaths from accidents rise from about 72 to about 211 as more pairs of materials depend on order"></svg>
+<div id="tip" role="status"></div>
+<figcaption>Deaths from accidents per history. Each mark is one of 24 worlds with its own rules, run 2000 times against a normal world.</figcaption>
+</figure>
+<details><summary>Show the numbers</summary><table><thead><tr><th scope="col">Pairs that depend on order (of 36)</th><th scope="col">Mean deaths</th><th scope="col">Lowest to highest</th></tr></thead><tbody id="rows"></tbody></table></details>
+<p>When copying cannot swap steps, the extra deaths disappear. That is how we know the swaps are the cause.</p>
+
+<h2>How it was tested</h2>
+<p>The model has six valleys of people who learn crafts, teach their children, trade, raid and forget. Each test changes one rule and compares thousands of pairs of histories, 5000 for the main result. For the results in the paper, the guess was saved before the run. A result counts only if it is clear of chance and at least 5% in size.</p>
+<p>The rise in deaths held in all 77 versions of the model with other numbers.</p>
+
+<h2>What it does not show</h2>
+<p><strong>This is a toy.</strong> Its rates are chosen, not measured, and it says nothing direct about real societies.</p>
+<p><strong>The direction is no surprise.</strong> A swap can only hurt where order matters. What the model adds is the size, and that the harm shows in deaths and not in lost knowledge.</p>
+<p><strong>It needs a society that can learn.</strong> When children copy a random adult and nothing is kept in books, people never know enough to be dangerous, and the effect is gone. I had guessed it would survive.</p>
+<p><strong>An AI did much of the work.</strong> The program, the runs and the text were made with Claude, under my direction. No independent person has repeated it yet. If you do, please <a href="https://github.com/KaremBenChikha/parallel-universes/issues">tell me what you find</a>.</p>
+</main>
+<script>
+// Accident deaths in the four worlds of each step, from results/sweeps/order-steps.json. Checked by docs/check.py.
+const DATA = {"swap":[[0,[72.42,70.32,71.47,71.85]],[6,[106.67,104.93,103.4,105.39]],[12,[134.2,135.41,130.3,132.35]],[18,[165.96,169.86,163.67,160.65]],[24,[184.69,192.25,185.06,187.03]],[30,[211.51,212.6,209.34,212.4]]],"noswap":[[30,[71.39,70.74,71,72.84]]]};
+const CONTROL = 72.6, NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('chart'), tip = document.getElementById('tip');
+const X = k => 60 + (k + 1.5) * 18.6, Y = v => 325 - v * 1.3;
+function el(n, a, t) { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; svg.append(e); return e; }
+const mean = a => a.reduce((x, y) => x + y) / a.length;
+for (const v of [0, 100, 200]) { el('line', {x1: 50, x2: 660, y1: Y(v), y2: Y(v), stroke: 'var(--line)'}); el('text', {x: 40, y: Y(v) + 5, 'text-anchor': 'end'}, v); }
+el('line', {x1: 50, x2: 660, y1: Y(CONTROL), y2: Y(CONTROL), stroke: 'var(--soft)', 'stroke-width': 1.5, 'stroke-dasharray': '6 5'});
+el('polyline', {points: DATA.swap.map(([k, v]) => X(k) + ',' + Y(mean(v))).join(' '), fill: 'none', stroke: 'var(--order)', 'stroke-width': 2});
+for (const [k] of DATA.swap) el('text', {x: X(k), y: 348, 'text-anchor': 'middle'}, k);
+el('text', {x: 355, y: 374, 'text-anchor': 'middle', class: 'lab'}, 'Pairs of materials that depend on order, of 36');
+function mark(k, v, i, swap) {
+  const x = X(k) + (i - 1.5) * 9, y = Y(v), what = `${v.toFixed(1)} deaths, ${k} of 36 pairs${swap ? '' : ', no swaps'}`;
+  if (swap) el('circle', {cx: x, cy: y, r: 4.5, fill: 'var(--order)', stroke: 'var(--bg)', 'stroke-width': 1.5});
+  else el('rect', {x: x - 4, y: y - 4, width: 8, height: 8, fill: 'var(--bg)', stroke: 'var(--none)', 'stroke-width': 2});
+  return {x, y, what};
+}
+const marks = [];
+for (const [k, vs] of DATA.swap) vs.forEach((v, i) => marks.push(mark(k, v, i, true)));
+for (const [k, vs] of DATA.noswap) vs.forEach((v, i) => marks.push(mark(k, v, i, false)));
+function show(m) { const s = svg.getBoundingClientRect().width / 680; tip.textContent = m.what; const half = tip.offsetWidth / 2, w = s * 680; tip.style.left = Math.min(Math.max(m.x * s, half), w - half) + 'px'; tip.style.top = svg.getBoundingClientRect().top - svg.parentNode.getBoundingClientRect().top + m.y * s + 'px'; tip.style.opacity = 1; }
+svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), s = 680 / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
+  const m = marks.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b); Math.hypot(m.x - x, m.y - y) < 45 ? show(m) : tip.style.opacity = 0; });
+svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+addEventListener('resize', () => { tip.style.opacity = 0; tip.style.left = '50%'; tip.textContent = ''; });
+const body = document.getElementById('rows');
+for (const [name, set] of [['', DATA.swap], [', no swaps', DATA.noswap]]) for (const [k, v] of set) { const tr = body.insertRow(); [k + name, mean(v).toFixed(1), Math.min(...v).toFixed(1) + ' to ' + Math.max(...v).toFixed(1)].forEach(t => tr.insertCell().textContent = t); }
+</script>
+</body></html>

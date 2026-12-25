@@ -1,79 +1,82 @@
 # Parallel universes
 
-Change one law of a world, keep everything else the same, write down a guess, and let the engine judge it.
+Change one law of a simulated world, keep everything else the same, write down a guess, and let the program judge it.
 
-## The workflow
+**Main result:** [When the order of steps matters, copying mistakes kill more](docs/order-of-steps.pdf) (5 pages, not peer reviewed).
+In a world where the order of steps matters, the same rate of copying mistakes kills more than twice as many people in accidents (73 to 164 per 1000-year history),
+while the stock of knowledge hardly changes. The model is a toy: this says nothing direct about real societies.
 
-```
-idea -> pu new NAME -> pu check NAME -> pu run NAME -> dashboard -> next idea
-        one change,     refuses unknown   5000 paired     hypothesis, verdict,
-        one guess       rules, no guess   histories       charts, playback
-```
-
-| Step | Command | Time on Citadel |
-|---|---|---|
-| Write a universe (you, or a Claude session: "make a universe where...") | `./pu new NAME`, then [docs/WRITER.md](docs/WRITER.md) | minutes |
-| Compare with its control, judge the guess, publish | `./pu run NAME` | about 20 s for 10,000 histories |
-| Let an AI play the six leaders | `./pu ask` / `./pu answer`, or `./pu lead NAME SEED` (needs `claude auth login`) | about 5 s per decade of history |
-| One big world, one at a time | `./pu world planet valleys=183000` | see [docs/SIZING.md](docs/SIZING.md) |
-
-Dashboard: https://universes.citadel.internal (internal app: Citadel's Caddy forwards to 127.0.0.1:8095, no port of its own is open).
-
-A verdict is *right* only if the difference is clear of chance (95%) **and** at least 5% of the control. Smaller but real
-differences read "too small to matter". 12 measures per run means a stray "clear" result now and then: judge the guess, not
-whatever moved.
-
-## Parts
+## What is here
 
 | Folder | What |
 |---|---|
-| `universes/` | one text file per universe |
-| `engine/` | all the code, Rust, no dependencies: the simulator (rootless Podman, no network) and the `pu` command. `./pu build` runs the tests |
-| `tools/prompt.md` | the role given to Claude when it plays the leaders |
-| `site/`, `service/` | dashboard, served by finance-rs in Podman (32 MB, no network, systemd user socket) |
-| `minds/` | every decision an AI leader made; the history replays from it for free |
-| `results/` | one JSON per run |
+| `docs/order-of-steps.pdf`, `paper/` | the paper and its source; `paper/auto/` is written by `./pu paper` from `results/` |
+| [docs/MODEL.md](docs/MODEL.md) | the full model, detailed enough to rebuild it |
+| [docs/SENSITIVITY.md](docs/SENSITIVITY.md) | which results survive when the chosen numbers change |
+| [docs/WRITER.md](docs/WRITER.md) | how to write your own universe |
+| [docs/UNIVERSES.md](docs/UNIVERSES.md), [docs/NOTES.md](docs/NOTES.md) | working notes: every universe, wrong guesses included, and the literature search |
+| `universes/` | one text file per universe, `.sweep` files are test plans |
+| `results/` | one JSON file per run |
+| `engine/` | all the code, in Rust, without outside libraries |
+| `replication/` | a second program in C, written from MODEL.md alone, and its output |
+| `site/`, `service/` | a small local dashboard and the way I host it |
+| `minds/`, `tools/prompt.md` | an experiment with an AI playing the leaders; not used in the paper |
 
-First time on a machine: `engine/build.sh` (needs Podman and the pinned Rust image), then `./pu service install`.
-Remove the dashboard service: `./pu service remove`.
+## Try it
 
-The first version was Python. It lives on the branch `python-legacy`; the Rust results were checked against it.
+You need Linux with rootless Podman and a user id of 1000. The build runs the tests.
 
-## The world
+```
+podman pull docker.io/library/rust@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+engine/build.sh
+./pu run order-world          # 5000 pairs of histories, about 20 s on 4 free cores
+./pu help
+```
 
-Six valleys, 120 founders with four traits (curious, careful, kind, bold). Recipes live in heads, are copied to children with
-mistakes (3% order swap, 0.4% wrong material), and die with the last person who knows them, unless the valley writes and has a book. Every 10 years each leader picks:
-explore, teach, trade, raid, write recipes down, or settle an empty valley.
+A seed always gives the same history, so your numbers should match `results/order-world.json` exactly.
 
-**Order World.** In the control, joining matter is abelian (Z6). In Order World it is S3, the smallest non-abelian group. Both
-have 6 materials and equal blind luck, so only order differs.
+Your own question:
 
-## Results so far (5000 pairs, 1000 years, 2026-12-24)
+```
+./pu new my-idea              # creates universes/my-idea.txt: change one setting, write your guess
+git add universes/my-idea.txt && git commit -m "My guess"   # so the result can record that the guess came first
+./pu run my-idea
+```
 
-Second round: valleys that write now have books. Every guess was pushed (commit 9b070e4) before the runs, on fresh seeds. The first round is in git tag `model-1`.
+To see the dashboard: `./pu site`, then `python3 -m http.server -d site`.
+
+The paper is built with `tectonic paper/main.tex`.
+
+## How a guess is judged
+
+Each run compares 5000 pairs of histories that start from the same seed. A guess is *right* only if the difference is clear of chance (95%) and at least 5% of the control.
+A real but smaller difference is *too small to matter*. When something moves, a second universe switches the suspected cause off.
+
+## Results so far
+
+5000 pairs, 1000 years. Every guess was committed (9b070e4) before the runs, on fresh seeds. An exploratory first round, with an earlier model, is in git tag `model-1`; it had already shown the direction of these effects.
 
 | Universe | Guess | Verdict | What moved |
 |---|---|---|---|
-| Order World | more accident deaths; more lost crafts | right; real but too small (+1.7%) | accident deaths 73.2 to 164.1 |
+| Order World | more accident deaths; more lost knowledge | right; too small to matter (+1.7%) | accident deaths 73.2 to 164.1 |
 | Order World, no swap mistakes (check) | the accident gap disappears | right | only repairs, 0 to 3.5 |
-| Forgetting World (no writing) | knowledge stops lower | right | knowledge 24.7 to 23.0, lost crafts 43.0 to 50.4, accident deaths 73.2 to 95.8, people +3.7% |
-| Long Lives | more knowledge, fewer lost crafts | right, right | knowledge 24.7 to 34.5, lost crafts 43.0 to 37.2, accident deaths 73.2 to 212.6 |
-| Dry World (droughts 4 times as often) | more people | right | people +8.3%, raids +20.7% |
-| Dry World, no raids (check) | not raids: still more people | right | people +7.6% |
+| Forgetting World (no writing) | knowledge stops lower | right | knowledge 24.7 to 23.0 |
+| Long Lives | more knowledge, fewer losses | right, right | knowledge 24.7 to 34.5, losses 43.0 to 37.2 |
+| Dry World (droughts 4 times as often) | more people | right | people +8.3% |
 | Dry World, constant soil (check) | fewer people | right | people -7.4%: recovering soil is the reason |
 | Curious World (5 times as many experiments) | more discoveries, more accident deaths | right, right | discoveries 38.2 to 142.4, accident deaths 73.2 to 373.9 |
-| Curious World, no wrong materials (check) | still more accident deaths | right | accident deaths 44.0 to 244.9 |
 
-**Main result:** the more often order matters, the more people die in accidents, step by step: 73 deaths per history in the control, where it never matters, 211 when it
-matters in 30 of 36 pairs, over 24 different laws ([details](docs/SENSITIVITY.md)).
+Order World holds in all 77 variants of the chosen numbers. Dry World holds in only 50 of 77, so it depends on numbers we chose.
 
-**Do they survive other numbers?** Tested with `pu sweep` ([details](docs/SENSITIVITY.md)): Order World's accident deaths hold in all 77 variants.
-Dry World's extra people hold in only 22 of 40 random worlds, so that result depends on the numbers we chose.
-
-## Limits of the method
+## Limits
 
 - Rates and rules are chosen, not measured. Results mean "if the world works like this".
-- Books were added because writing did not help before. That writing helps now is a check of the new rule, not a discovery.
-- Engine v2 stores traits in 16 steps to save memory. It matches v1 on 24 averages except raids and war deaths in Order World,
-  about 1 to 2% lower (z about -2.4), and v1 matched Python. Chance or rounding, not settled.
-- An AI-led history is one story. It becomes evidence only when repeated many times.
+- Order World needs a society that can build up knowledge. When children copy a random adult and there are no books, the effect is gone ([test](docs/SENSITIVITY.md)).
+- The code, the runs and the texts were made with Claude, an AI model by Anthropic, under my direction. The C program was written by the same AI family. No independent person has repeated the work yet.
+- The first version was in Python (branch `python-legacy`).
+
+If you repeat it or find a mistake, please open an issue.
+
+## License
+
+[MIT](LICENSE)
