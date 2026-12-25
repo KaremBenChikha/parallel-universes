@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests and static build in the pinned Rust image already on Citadel (no network), then a rootless Podman image and the pu command.
+# Tests and static build in the pinned Rust image, which must be there already (no network), then a rootless Podman image and the pu command.
 # The only shell left: something has to call the compiler. First time: engine/build.sh, later: ./pu build
 set -eu
 dir=$(cd "$(dirname "$0")" && pwd)

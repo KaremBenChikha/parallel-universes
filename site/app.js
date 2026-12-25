@@ -86,15 +86,15 @@ ${ms.map(m => { const p = pct(m), w = Math.min(50, Math.abs(p) / 2), dim = Math.
 }
 async function worlds() {
   const w = (await get('index')).filter(x => x.kind === 'world');
-  app.innerHTML = `<h1>How big a world Citadel can hold</h1><p>One person takes 64 bytes. With room for births and towns, plan about 90 bytes each.</p>${w.map(x => `<p><a href="#u-${x.file}">${esc(x.name)}</a>: ${num(x.people)} people at the peak, ${x.years} years, ${num(x.seconds / 60)} minutes, ${num(x.mb / 1000)} GB</p>`).join('') || '<p>No big world yet. Run: pu world planet</p>'}
+  app.innerHTML = `<h1>How big a world this server can hold</h1><p>One person takes 64 bytes. With room for births and towns, plan about 90 bytes each.</p>${w.map(x => `<p><a href="#u-${x.file}">${esc(x.name)}</a>: ${num(x.people)} people at the peak, ${x.years} years, ${num(x.seconds / 60)} minutes, ${num(x.mb / 1000)} GB</p>`).join('') || '<p>No big world yet. Run: pu world planet</p>'}
 <section><h2>Plan a world</h2><div class="form"><label>Most people, in millions<input type="number" id="wp" value="100" min="1"></label><label>Years<input type="number" id="wy" value="300" min="1"></label><label>Cores<input type="number" id="wc" value="4" min="1" max="8"></label></div><p id="wo" style="font-size:20px"></p></section>`;
   const best = w.sort((a, b) => b.people - a.people)[0], full = best ? await get(best.file) : null, rate = full ? full.person_years / full.seconds / full.threads : 15e6, fill = full ? full.person_years / full.years / full.metrics[1][1] : .7;
-  const go = () => { const p = $('wp').value * 1e6, gb = p * 90 / 1e9, s = p * fill * $('wy').value / (rate * $('wc').value); $('wo').textContent = `${num(gb)} GB of memory and about ${s < 5400 ? num(s / 60) + ' minutes' : num(s / 3600) + ' hours'}. ${gb <= 12 ? 'Fits on Citadel with room for its other services.' : gb <= 14 ? 'Tight: Citadel needs about 4 GB free for its other services.' : 'Does not fit on Citadel next to its other services.'}`; };
+  const go = () => { const p = $('wp').value * 1e6, gb = p * 90 / 1e9, s = p * fill * $('wy').value / (rate * $('wc').value); $('wo').textContent = `${num(gb)} GB of memory and about ${s < 5400 ? num(s / 60) + ' minutes' : num(s / 3600) + ' hours'}. ${gb <= 12 ? 'Fits on this server with room for its other services.' : gb <= 14 ? 'Tight: this server needs about 4 GB free for its other services.' : 'Does not fit on this server next to its other services.'}`; };
   for (const i of ['wp', 'wy', 'wc']) $(i).oninput = go; go();
 }
 function costs() {
   const M = [['Claude Haiku 5.5', .1, .5], ['DeepSeek Flash, off-peak', .15, .6], ['DeepSeek Flash, peak hours', .3, 1.2], ['Claude Sonnet 5.6', 2, 10], ['Claude Opus 5.6', 4, 20]];
-  app.innerHTML = `<h1>The minds cost money, the worlds do not</h1><p>Rule-based people run free on Citadel. Each decision by an AI model is a paid call once you use an API. List prices in US dollars read in December 2026, no caching or batch discount.</p>
+  app.innerHTML = `<h1>The minds cost money, the worlds do not</h1><p>Rule-based people run free. Each decision by an AI model is a paid call once you use an API. List prices in US dollars read in December 2026, no caching or batch discount.</p>
 <div class="form"><label>AI minds<input type="number" id="ca" value="6" min="1"></label><label>Decisions each<input type="number" id="cd" value="100" min="1"></label><label>Histories<input type="number" id="ch" value="20" min="1"></label><label>Tokens read per decision<input type="number" id="ci" value="1500" min="1"></label><label>Tokens written per decision<input type="number" id="co" value="400" min="1"></label></div><p id="cc"></p><table id="ct"></table>`;
   const go = () => { const [a, d, h, i, o] = ['ca', 'cd', 'ch', 'ci', 'co'].map(k => +$(k).value), n = a * d * h; $('cc').textContent = `${num(n)} decisions`; $('ct').innerHTML = M.map(([m, x, y]) => { const c = n * (i * x + o * y) / 1e6; return `<tr><th scope="row">${m}</th><td class="num">$${c < 10 ? c.toFixed(2) : num(c)}</td></tr>`; }).join(''); };
   for (const i of ['ca', 'cd', 'ch', 'ci', 'co']) $(i).oninput = go; go();
@@ -106,6 +106,6 @@ async function route() {
   try {
     const f = h === 'worlds' ? await worlds() : h === 'costs' ? costs() : /^u-[a-z0-9.-]+$/.test(h) ? await universe(h.slice(2)) : await home();
     onsize = f || null; if (f) f(); scrollTo(0, 0);
-  } catch (e) { app.innerHTML = `<h1>That page could not load</h1><p>${esc(e.message)}. Run "pu site" on Citadel, then reload.</p>`; }
+  } catch (e) { app.innerHTML = `<h1>That page could not load</h1><p>${esc(e.message)}. Run "pu site", then reload.</p>`; }
 }
 addEventListener('hashchange', route); route();

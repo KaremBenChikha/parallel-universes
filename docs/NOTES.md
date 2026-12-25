@@ -1,10 +1,12 @@
-# Paper outline and first draft
+# Working notes
+
+> Kept as they were written, with wrong turns and open points. The [paper](order-of-steps.pdf) is the final word where they differ.
 
 Working title: **Change one law: paired simulated worlds with a guess written first**
 
 **Second round, 2026-12-24:** the model got books and every number below was measured again, on fresh seeds, with guesses pushed first (commit 9b070e4). The first round is kept in git tag `model-1`.
 
-**The short paper is written: [paper/main.pdf](../../paper/main.pdf)** (2026-12-24). Every number in it comes from `./pu paper`. This page stays as the long working notes.
+**The short paper is written: [order-of-steps.pdf](order-of-steps.pdf)** (2026-12-24). Every number in it comes from `./pu paper`. This page stays as the long working notes.
 
 Status of these notes: outline, not ready to submit. Order follows the research template (introduction, method, results). In the real paper every
 number and table must be written by a script from `results/*.json`. The tables of section 5 were made by script from those files, but the script is not in the repository yet.
@@ -93,7 +95,7 @@ What we did not find: one named law changed in an invented society, with the for
 paragraph of future work, not for the main claim.
 
 **The population size debate.** Vaesen et al. (2016, PNAS) argue that models like Henrich's give a link between population and complexity only under
-narrow conditions; Henrich et al. replied the same year. Read: Vaesen et al. (key sections). They find no evidence that ancient people copied the best person around. Tested here with `best = off` ([SENSITIVITY.md](../SENSITIVITY.md), Copy Anybody). Henrich's reply: not read.
+narrow conditions; Henrich et al. replied the same year. Read: Vaesen et al. (key sections). They find no evidence that ancient people copied the best person around. Tested here with `best = off` ([SENSITIVITY.md](SENSITIVITY.md), Copy Anybody). Henrich's reply: not read.
 
 Still to search:
 
@@ -207,7 +209,7 @@ All runs of the second round: 5000 pairs of 1000 years, seeds 50001 to 55000, gu
 - **Order World.** Accident deaths more than double. Lost crafts rise by 1.7%, under the floor. In the first round the guess was about lost crafts, and the accidents were the surprise.
 - **The cause check supports the explanation.** Without flips, the accident gap is within ±5%.
 - **Forgetting World.** Without writing, people know less in the end and lose more crafts. In the first round writing did not help, because it stored nothing; books were added for that reason, so this
-  is a check of the new rule, not a discovery ([SENSITIVITY.md](../SENSITIVITY.md)). Writing still costs people: without it there are 3.7% more.
+  is a check of the new rule, not a discovery ([SENSITIVITY.md](SENSITIVITY.md)). Writing still costs people: without it there are 3.7% more.
 - **Long Lives.** People know more (right). Lost crafts fall by 13.6%, more than I expected: my words said "too small to matter", as in the first round (-1.6%). Books may be the reason. Not tested.
 - **Curious World** (5 times as many experiments): discoveries 38.2 to 142.4, accident deaths 73.2 to 373.9, both guessed. With no wrong materials the deaths still rise
   (44.0 to 244.9). Knowledge reaches the maximum of 40, so the model cannot show how far it would go.
