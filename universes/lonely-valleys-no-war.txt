@@ -1,0 +1,8 @@
+name = Lonely Valleys, no raids
+change = check: raids switched off in both worlds
+guess = still less knowledge, so raids are not the reason
+neighbours = 1
+war = off
+control = control-no-war
+predict = craft down
+first_seed = 100001
