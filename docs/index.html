@@ -59,7 +59,7 @@ details{margin:.5rem 0 1rem}summary{cursor:pointer;font-size:.9rem}
 <p>When copying cannot swap steps, the extra deaths disappear. That is how we know the swaps are the cause.</p>
 
 <h2>How it was tested</h2>
-<p>The model has six valleys of people who learn crafts, teach their children, trade, raid and forget. Each test changes one rule and compares 5000 pairs of histories. For the results in the paper, the guess was saved before the run. A result counts only if it is clear of chance and at least 5% in size.</p>
+<p>The model has six valleys of people who learn crafts, teach their children, trade, raid and forget. Each test changes one rule and compares thousands of pairs of histories, 5000 for the main result. For the results in the paper, the guess was saved before the run. A result counts only if it is clear of chance and at least 5% in size.</p>
 <p>The rise in deaths held in all 77 versions of the model with other numbers.</p>
 
 <h2>What it does not show</h2>
@@ -89,7 +89,7 @@ function mark(k, v, i, swap) {
 const marks = [];
 for (const [k, vs] of DATA.swap) vs.forEach((v, i) => marks.push(mark(k, v, i, true)));
 for (const [k, vs] of DATA.noswap) vs.forEach((v, i) => marks.push(mark(k, v, i, false)));
-function show(m) { const s = svg.getBoundingClientRect().width / 680; tip.textContent = m.what; const half = tip.offsetWidth / 2, w = s * 680; tip.style.left = Math.min(Math.max(m.x * s, half), w - half) + 'px'; tip.style.top = svg.offsetTop + m.y * s + 'px'; tip.style.opacity = 1; }
+function show(m) { const s = svg.getBoundingClientRect().width / 680; tip.textContent = m.what; const half = tip.offsetWidth / 2, w = s * 680; tip.style.left = Math.min(Math.max(m.x * s, half), w - half) + 'px'; tip.style.top = svg.getBoundingClientRect().top - svg.parentNode.getBoundingClientRect().top + m.y * s + 'px'; tip.style.opacity = 1; }
 svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), s = 680 / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
   const m = marks.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b); Math.hypot(m.x - x, m.y - y) < 45 ? show(m) : tip.style.opacity = 0; });
 svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
