@@ -1,0 +1,6 @@
+name = Lonely Valleys
+change = each valley can only trade with, raid or settle its nearest neighbour, not all five others
+guess = less knowledge at the end, because good recipes travel less
+neighbours = 1
+predict = craft down
+first_seed = 100001
