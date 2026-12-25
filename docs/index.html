@@ -93,6 +93,7 @@ function show(m) { const s = svg.getBoundingClientRect().width / 680; tip.textCo
 svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(), s = 680 / r.width, x = (e.clientX - r.left) * s, y = (e.clientY - r.top) * s;
   const m = marks.reduce((a, b) => Math.hypot(a.x - x, a.y - y) < Math.hypot(b.x - x, b.y - y) ? a : b); Math.hypot(m.x - x, m.y - y) < 45 ? show(m) : tip.style.opacity = 0; });
 svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+addEventListener('resize', () => { tip.style.opacity = 0; tip.style.left = '50%'; tip.textContent = ''; });
 const body = document.getElementById('rows');
 for (const [name, set] of [['', DATA.swap], [', no swaps', DATA.noswap]]) for (const [k, v] of set) { const tr = body.insertRow(); [k + name, mean(v).toFixed(1), Math.min(...v).toFixed(1) + ' to ' + Math.max(...v).toFixed(1)].forEach(t => tr.insertCell().textContent = t); }
 </script>
