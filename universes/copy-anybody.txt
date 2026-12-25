@@ -1,0 +1,6 @@
+name = Copy Anybody
+change = joining matter is not abelian, and children copy one random adult instead of the best they meet
+guess = less knowledge survives everywhere, but Order World still has clearly more accident deaths
+law = ordered
+predict = accident_deaths up
+first_seed = 90001

@@ -1,0 +1,11 @@
+# Vaesen et al. (2016) say there is no evidence that ancient people copied the best person around. Does the result need that?
+# `best = off`: a child copies all crafts from one adult, drawn evenly from the valley (the policy Teach then changes nothing).
+# Guess, written before any run: every row gets "right". The control has fewer accident deaths than with best = on (less dangerous knowledge).
+# First row: nothing changed, children copy the best.
+predict = accident_deaths up
+first_seed = 90001
+pairs = 5000
+
+best = off
+best = off, books = off
+best = off, writing = off
