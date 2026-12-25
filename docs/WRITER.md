@@ -25,6 +25,7 @@ with its own test, not a text file. Do not fake it with an existing number.
 | `swap`, `substitute` | 0 to 1 | 0.03, 0.004 | copying mistakes: order flipped, wrong material |
 | `writing`, `war` | on, off | on | whether scribes or raids can exist |
 | `books` | on, off | on | a valley that writes keeps its best recipes; children can learn from them when no adult knows more |
+| `best` | on, off | on | children copy the best adult they meet; off: one random adult |
 | `script_factor`, `script_cost` | 0 to 1, 0 to 0.9 | 0.25, 0.08 | mistakes left with writing; food it costs |
 | `experiment` | 0 to 0.15 | 0.01 | how often people try something new |
 | `lifespan` | 0.5 to 20 | 1 | 4 = lives about four times longer, same number of children |

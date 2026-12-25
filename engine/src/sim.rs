@@ -172,9 +172,12 @@ impl Ctx {
                     }
                 }
                 let mut q = v.people[i as usize];
+                // One adult for all four crafts, drawn only when the switch is off, so the usual histories do not change.
+                let any = if self.s.best { None } else { Some(loop { let c = v.r.below(kept as usize); if v.people[c].adult() { break c } }) };
                 for d in 0..4 {
                     let mut best = pool[0] as usize;
                     for &c in &pool[1..n] { if v.people[c as usize].lvl(d) > v.people[best].lvl(d) { best = c as usize; } }
+                    if let Some(c) = any { best = c; }
                     let src = if v.book.lvl(d) > v.people[best].lvl(d) { v.book } else { v.people[best] };
                     self.copy(&mut v.r, &src, &mut q, d, v.script);
                 }
@@ -697,6 +700,29 @@ mod tests {
             child
         };
         assert_eq!((level(true, true), level(true, false), level(false, true)), (3, 0, 0));
+    }
+    #[test] fn children_copy_the_best_or_anybody() {
+        // One expert among 40 adults, exact copies, everybody is met: with `best` every child of 12 is an expert, without it few are.
+        let experts = |best| {
+            let u = Universe::new(&Spec { best, swap: 0.0, substitute: 0.0, experiment: 0.0, ..Spec::default() }, 5, 1, false);
+            let (c, mut u2) = (&u.c, Universe::new(&u.c.s, 5, 1, false));
+            let v = &mut u2.v[0];
+            let mut r = Rng::new(1, 1);
+            v.policy = Act::Teach;
+            v.people = (0..10).map(|_| Person::new(&mut r, 20)).collect();
+            v.people[0].set(0, 1, 1);
+            let g = c.targets[0][0];
+            let half = |g: u8| (0..36u8).map(|x| (x / 6, x % 6)).find(|x| c.t[x.0 as usize][x.1 as usize] == g).unwrap();
+            let (a, b) = (half(g[0]), half(g[1]));
+            v.people[0].put(0, 0, [a.0, a.1, b.0, b.1]);
+            for _ in 0..200 { v.people.push(Person::new(&mut r, 11)); }
+            c.live(v, 1, 40.0);
+            let t: Vec<_> = v.people.iter().filter(|q| q.years() == 12).collect();
+            (t.iter().filter(|q| q.lvl(0) == 1).count() as f64 / t.len() as f64, v.people.iter().any(|q| q.years() == 21 && q.lvl(0) == 1))
+        };
+        let (all, few) = (experts(true), experts(false));
+        assert!(all.1 && all.0 == 1.0, "{all:?}");
+        assert!(few.0 < 0.3, "{few:?}");
     }
     #[test] fn bad_files_are_refused() {
         for bad in ["religion = off", "swap = 7", "law = 123", "war = maybe", "soil = 0", "soil = rich", "years", "founders = NaN", "predict = joy up", "predict = craft sideways"] { assert!(Spec::parse(bad).is_err(), "{bad}"); }

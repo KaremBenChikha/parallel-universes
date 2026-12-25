@@ -115,7 +115,7 @@ Newborns have random traits and no recipes. They join at the end of the year, so
 
 Each person who turns 12 this year learns all four crafts once. The child meets 4 different adults of the valley, drawn evenly (10 if the policy is Teach; all adults if there are not more
 than that). The same adults serve for all four crafts. For each craft it copies from the one with the highest level; on a tie, from the first one met.
-If the valley has a book of that craft with a higher level than all adults met, the child copies from the book instead (7.13). If the valley has no more adults than that, they are met in the order of the list (7.11). With no adult, it learns nothing, ever, except by trade or experiment.
+If the valley has a book of that craft with a higher level than all adults met, the child copies from the book instead (7.13). With `best` off (an extra test, not in the rebuild), one adult drawn evenly from the whole valley replaces the best one for all four crafts; books stay as they are. If the valley has no more adults than that, they are met in the order of the list (7.11). With no adult, it learns nothing, ever, except by trade or experiment.
 
 To copy a craft is to copy all recipes the other person carries, also those that fail. For each recipe, for the pair (a, b) and then for the pair (c, d):
 
@@ -233,7 +233,7 @@ With `books` off, writing only makes copies more exact, as in the first round of
 | `script_factor` | 0.25 | | `repair` | 0.15 |
 | `script_cost` | 0.08 | | `accident_chance` | 1 |
 | `experiment` | 0.01 | | `accident_size` | 3 |
-| `lifespan` | 1 | | `writing`, `books`, `war` | on |
+| `lifespan` | 1 | | `writing`, `books`, `best`, `war` | on |
 
 ## 9. Known oddities
 
