@@ -34,7 +34,7 @@ whatever moved.
 | `minds/` | every decision an AI leader made; the history replays from it for free |
 | `results/` | one JSON per run |
 
-First time on a machine: `engine/build.sh` (needs Docker, Podman and the pinned Rust image), then `./pu service install`.
+First time on a machine: `engine/build.sh` (needs Podman and the pinned Rust image), then `./pu service install`.
 Remove the dashboard service: `./pu service remove`.
 
 The first version was Python. It lives on the branch `python-legacy`; the Rust results were checked against it.
